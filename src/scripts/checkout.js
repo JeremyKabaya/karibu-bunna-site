@@ -1,4 +1,4 @@
-import { readCart, writeCart, cartTotal } from './cart.js';
+import { readCart, cartTotal } from './cart.js';
 
 const root = document.querySelector('[data-checkout]');
 const form = document.getElementById('coform');
