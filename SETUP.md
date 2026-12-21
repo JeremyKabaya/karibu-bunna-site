@@ -23,23 +23,41 @@ for Windows from https://claude.ai/claude-code/desktop-download?platform=win and
 
 1. Install Git for Windows: https://git-scm.com/downloads/win (lets Claude Code use Git Bash).
 2. Install Node.js 22 LTS: https://nodejs.org (needed to build and preview the site).
-3. Open PowerShell and run:
+3. Open PowerShell and allow npm to run (Windows blocks it by default; answer **Y**):
+   ```powershell
+   Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+   ```
+4. Install Claude Code (it shows no progress while downloading; wait for the prompt to return):
    ```powershell
    irm https://claude.ai/install.ps1 | iex
    ```
-4. Open a new PowerShell window and check: `claude --version`
-5. Sign in: run `claude` and follow the browser prompt.
+5. **Close PowerShell, open a new window**, and check: `claude --version`
+   If it says `claude` is not recognized, add its folder to your PATH, then open a new window again:
+   ```powershell
+   [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:USERPROFILE\.local\bin", "User")
+   ```
+6. Sign in: run `claude` and follow the browser prompt.
 
 Official guide: https://code.claude.com/docs/en/setup
 
 ## 2. Get the project on your computer
 
+Window 1 (the preview keeps running here; stop it with Ctrl+C):
+
 ```powershell
 git clone https://github.com/<your-account>/karibu-bunna-site.git
 cd karibu-bunna-site
 npm install
-npm run dev        # preview at http://localhost:4321
-claude             # start Claude Code in this folder
+npm run dev
+```
+
+Open http://localhost:4321 in your browser.
+
+Window 2 (Claude Code):
+
+```powershell
+cd karibu-bunna-site
+claude
 ```
 
 Ask Claude Code for changes in plain words ("add a breakfast section to the menu"), check them
