@@ -27,7 +27,7 @@ jobs:
 
       - name: Check settings
         env:
-          RAW_SITE_URL: ${{ vars.SITE_URL }}
+          RAW_SITE_URL: ${{ vars.SITE_URL || secrets.SITE_URL }}
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
@@ -39,7 +39,7 @@ jobs:
           echo "SITE_URL=$url" >> "$GITHUB_ENV"
           echo "SITE_HOST=$host" >> "$GITHUB_ENV"
           if [ "$HAS_FTP" = "true" ]; then
-            [ -n "$url" ] || { echo "::error::Add the variable SITE_URL (e.g. https://yourdomain.com) under Settings > Secrets and variables > Actions > Variables."; exit 1; }
+            [ -n "$url" ] || { echo "::error::SITE_URL is missing. In GitHub: Settings > Secrets and variables > Actions > Variables tab > New repository variable: name SITE_URL, value https://yourdomain.com"; exit 1; }
             [ -n "$FTP_USERNAME" ] && [ -n "$FTP_PASSWORD" ] || { echo "::error::FTP_USERNAME or FTP_PASSWORD secret is missing."; exit 1; }
             if echo "$FTP_SERVER" | grep -qE '://|/'; then echo "::error::FTP_SERVER must be a plain host name such as ftp.yourdomain.com (no ftp:// and no folder)."; exit 1; fi
           fi
