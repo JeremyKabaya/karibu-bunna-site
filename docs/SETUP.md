@@ -1,4 +1,4 @@
-# Karibu Bunna website: setup and go-live guide
+# Karibu Bunna website: setup, go-live and maintenance guide
 
 This is the live version of the approved v3 design: a fast static site (Astro) with online ordering
 (Paystack: M-Pesa and cards), a web editor for the menu and prices (Pages CMS), and automatic
@@ -61,12 +61,44 @@ claude
 ```
 
 Ask Claude Code for changes in plain words ("add a breakfast section to the menu"), check them
-in the preview, then:
+in the preview, then ask Claude Code to "commit and push", or run:
 
 ```powershell
 git add -A
 git commit -m "Add breakfast section"
 git push           # the live site updates in about 2–3 minutes
+```
+
+## 2b. Every time you come back (after a restart)
+
+1. Open **PowerShell** normally (not "Run as administrator").
+2. Go to the project and fetch anything changed elsewhere (Pages CMS edits, other computers):
+   ```powershell
+   cd karibu-bunna-site
+   git pull
+   ```
+3. Only if `package.json` changed since last time: `npm install`
+4. Start the preview (this window stays busy): `npm run dev`, then open http://localhost:4321
+5. Open a **second** PowerShell window:
+   ```powershell
+   cd karibu-bunna-site
+   claude --continue     # picks up your last conversation; plain `claude` starts fresh
+   ```
+6. Ask for the change, check it in the preview, then ask Claude Code to commit and push.
+7. Watch **Actions** on GitHub: a green tick means it is live. The run summary has a
+   live-site and security check.
+
+If `git pull` says you have local changes that would be overwritten, ask Claude Code:
+"commit my local changes, then pull".
+
+### Keep Claude out of the commit history
+
+`.claude/settings.json` in this project turns off the "Co-Authored-By: Claude" line Claude Code
+adds to commits. Make sure your own name is set once per computer:
+
+```powershell
+git config --global user.name "Your Name"
+git config --global user.email "your-github-noreply-address"
 ```
 
 ## 3. GitHub settings (one time)

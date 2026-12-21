@@ -7,6 +7,8 @@ description: "Minced lean beef in spiced niter kibbeh and mitmita, served with k
 image: "../../assets/uploads/kitfo-kocho-ayib.jpg"
 imageAlt: "Kitfo in a copper pan with tomato and onion, squares of kocho bread and side bowls"
 tags: []
+imageFocus: "auto"
+featured: true
 available: true
 order: 12
 ---

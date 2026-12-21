@@ -1,0 +1,59 @@
+---
+// One place that decides photo shapes. Every food photo is cropped at build time to the same
+// shape (4:3), so cards line up on every screen and phones never download pixels they crop away.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+export const RATIOS = {
+  dish: [4, 3], // menu cards, carousel, teff
+  portrait: [4, 5], // tall insets
+  pill: [5, 8], // the gold pill frame in the kitchen section
+  wide: [16, 9], // full-width backgrounds
+} as const;
+
+// Editors pick a focus word in the CMS; "auto" lets the cropper find the most interesting part.
+const FOCUS: Record<string, string> = {
+  auto: 'attention',
+  center: 'center',
+  top: 'top',
+  bottom: 'bottom',
+  left: 'left',
+  right: 'right',
+};
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  ratio?: keyof typeof RATIOS;
+  focus?: string;
+  sizes: string;
+  widths?: number[];
+  eager?: boolean;
+  class?: string;
+}
+const { src, alt, ratio = 'dish', focus = 'auto', sizes, widths = [360, 540, 720, 960], eager = false, class: cls } = Astro.props;
+const [rw, rh] = RATIOS[ratio];
+// Never ask for more pixels than the original has at this shape.
+const maxW = Math.min(src.width, Math.floor((src.height * rw) / rh));
+const ws = widths.filter((w) => w <= maxW);
+if (ws.length === 0) ws.push(maxW);
+const width = ws[ws.length - 1];
+const height = Math.round((width * rh) / rw);
+---
+<Picture
+  src={src}
+  alt={alt}
+  width={width}
+  height={height}
+  widths={ws}
+  sizes={sizes}
+  fit="cover"
+  position={FOCUS[focus] ?? 'attention'}
+  formats={['avif']}
+  fallbackFormat="webp"
+  quality={70}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding="async"
+  class={cls}
+/>

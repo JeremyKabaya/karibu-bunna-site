@@ -2,7 +2,7 @@
 // Starts a payment: prices the order on the server, saves it as pending, and asks Paystack for a checkout link.
 declare(strict_types=1);
 require __DIR__ . '/_lib.php';
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') kb_fail(405, 'Use POST.');
+kb_guard_post();
 $in = kb_input();
 if (!empty($in['company'])) kb_fail(400, 'Could not process this order.'); // honeypot
 kb_rate_limit('checkout', 12, 600);
@@ -20,7 +20,7 @@ if ($fulfilment === 'delivery' && $address === '') kb_fail(400, 'Please tell us 
 
 $priced = kb_price_order(is_array($in['lines'] ?? null) ? $in['lines'] : [], $fulfilment);
 $cfg = kb_config();
-$ref = 'KB-' . gmdate('ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
+$ref = 'KB-' . gmdate('ymd') . '-' . strtoupper(bin2hex(random_bytes(6))); // 48 random bits: not guessable
 $order = $priced + [
     'reference' => $ref, 'status' => 'pending', 'created_at' => gmdate('c'),
     'fulfilment' => $fulfilment, 'area' => $area, 'address' => $address, 'when' => $when,

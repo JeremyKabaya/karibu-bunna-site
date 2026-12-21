@@ -7,6 +7,8 @@ description: "The fasting platter: lentil, split-pea, chickpea and vegetable ste
 image: "../../assets/uploads/beyaynetu-platter.jpg"
 imageAlt: "A round platter of colourful vegetable and lentil stews on injera, seen from above"
 tags: ["Vegan", "Fasting"]
+imageFocus: "auto"
+featured: true
 available: true
 order: 30
 ---

@@ -2,7 +2,7 @@
 // Wholesale sample / quote requests: stored and emailed to the shop.
 declare(strict_types=1);
 require __DIR__ . '/_lib.php';
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') kb_fail(405, 'Use POST.');
+kb_guard_post();
 $in = kb_input();
 if (!empty($in['company'])) kb_json(200, ['ok' => true]); // honeypot: pretend success
 kb_rate_limit('quote', 5, 900);

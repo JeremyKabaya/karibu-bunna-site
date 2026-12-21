@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import Photo from '../Photo.astro';
 import table from '../../assets/uploads/long-table-evening.jpg';
 import ceremony from '../../assets/uploads/coffee-ceremony-corner.jpg';
 import settings from '../../data/settings.json';
@@ -9,7 +9,7 @@ const contact = settings.whatsapp
 ---
 <section id="gather" class="gather" aria-labelledby="gh">
   <div class="gather-bg">
-    <Picture src={table} formats={['avif']} fallbackFormat="webp" widths={[640, 1024, 1600]} sizes="100vw" alt="A long candle-lit table set with sunflowers under strings of lights, guests talking" loading="lazy" decoding="async" />
+    <Photo src={table} alt="A long candle-lit table set with sunflowers under strings of lights, guests talking" ratio="wide" sizes="100vw" widths={[640, 960, 1280, 1600]} />
   </div>
   <div class="wrap gather-in">
     <div class="gather-copy">
@@ -22,7 +22,7 @@ const contact = settings.whatsapp
       </div>
     </div>
     <figure class="gather-inset">
-      <Picture src={ceremony} formats={['avif']} fallbackFormat="webp" widths={[360, 560]} sizes="(max-width: 760px) 80vw, 380px" alt="A coffee ceremony corner decorated with flowers, rose petals and traditional pots" loading="lazy" decoding="async" />
+      <Photo src={ceremony} alt="A coffee ceremony corner decorated with flowers, rose petals and traditional pots" ratio="portrait" sizes="(max-width: 760px) 80vw, 340px" widths={[340, 520, 680]} />
       <figcaption class="lab">The ceremony corner, dressed for an evening</figcaption>
     </figure>
   </div>

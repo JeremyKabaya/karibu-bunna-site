@@ -2,6 +2,7 @@
 // Called by the order page after Paystack sends the customer back. Confirms the payment with Paystack.
 declare(strict_types=1);
 require __DIR__ . '/_lib.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') kb_fail(405, 'Use GET.');
 $ref = (string)($_GET['reference'] ?? '');
 if (!preg_match(KB_REF_RE, $ref)) kb_fail(400, 'Unknown order.');
 kb_rate_limit('verify', 60, 600);

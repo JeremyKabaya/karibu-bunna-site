@@ -1,7 +1,14 @@
-# Only the public endpoints can be called directly.
+# The four public endpoints run; helper files (starting with _) and anything else PHP do not.
+<FilesMatch "\.(php|phtml|phar)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(checkout|verify|webhook|quote)\.php$">
+  Require all granted
+</FilesMatch>
 <FilesMatch "^_">
   Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>
   Header always set Cache-Control "no-store"
+  Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>

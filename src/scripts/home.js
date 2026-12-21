@@ -122,36 +122,36 @@ if (lots) {
   }));
 }
 
-/* ---------- kitchen reel: videos load and play only while on screen ---------- */
-const saveData = navigator.connection && navigator.connection.saveData;
-const vids = [...document.querySelectorAll('video[data-src]')];
-const paused = new WeakSet();
-const play = (v) => {
-  if (!v.src) v.src = v.dataset.src;
-  const p = v.play();
-  if (p && p.catch) p.catch(() => {});
-};
-if (vids.length && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(({ target: v, isIntersecting }) => {
-      if (isIntersecting && !reduce.matches && !saveData && !paused.has(v)) play(v);
-      else if (!v.paused) v.pause();
-    });
-  }, { rootMargin: '200px 0px', threshold: 0.2 });
-  vids.forEach((v) => io.observe(v));
-}
-document.querySelectorAll('[data-reel-toggle]').forEach((btn) => {
-  const v = btn.parentElement.querySelector('video');
-  const label = btn.getAttribute('aria-label') || '';
-  const sync = () => {
-    const isPaused = v.paused;
-    btn.setAttribute('aria-label', isPaused ? label.replace('Pause', 'Play') : label.replace('Play', 'Pause'));
-    btn.classList.toggle('is-paused', isPaused);
+/* ---------- dish carousel ---------- */
+const dz = document.getElementById('dishes');
+if (dz) {
+  const track = dz.querySelector('[data-dz-track]');
+  const prev = dz.querySelector('[data-dz-prev]');
+  const next = dz.querySelector('[data-dz-next]');
+  const count = dz.querySelector('[data-dz-count]');
+  const bar = dz.querySelector('[data-dz-bar]');
+  const cards = [...track.children];
+  const pad = (n) => String(n).padStart(2, '0');
+  const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth);
+  let ticking = 0;
+  const update = () => {
+    ticking = 0;
+    const max = track.scrollWidth - track.clientWidth;
+    const x = track.scrollLeft;
+    prev.disabled = x <= 4;
+    next.disabled = x >= max - 4;
+    const first = Math.min(cards.length - 1, Math.round(x / step()));
+    if (count) count.textContent = `${pad(first + 1)} / ${pad(cards.length)}`;
+    if (bar) bar.style.width = `${Math.max(12, ((x + track.clientWidth) / track.scrollWidth) * 100).toFixed(1)}%`;
   };
-  btn.addEventListener('click', () => {
-    if (v.paused) { paused.delete(v); play(v); } else { paused.add(v); v.pause(); }
+  const go = (dir) => track.scrollBy({ left: dir * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  track.addEventListener('scroll', () => { if (!ticking) ticking = requestAnimationFrame(update); }, { passive: true });
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
   });
-  v.addEventListener('play', sync);
-  v.addEventListener('pause', sync);
-  sync();
-});
+  window.addEventListener('resize', update, { passive: true });
+  update();
+}

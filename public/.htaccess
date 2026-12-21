@@ -1,7 +1,21 @@
 # Karibu Bunna, Apache/LiteSpeed rules for Namecheap shared hosting.
 Options -Indexes
-DirectoryIndex index.html index.php
+DirectoryIndex index.html
 ErrorDocument 404 /404.html
+ServerSignature Off
+
+# Hidden files (.htaccess, .git, deploy state...) are never served. Let's Encrypt/AutoSSL checks still work.
+RedirectMatch 404 "/\.(?!well-known/)"
+
+# Files that should never be on a public website
+<FilesMatch "\.(md|log|ini|sql|bak|old|orig|swp|sh|env|ya?ml|lock|zip|tar|gz)$">
+  Require all denied
+</FilesMatch>
+
+# PHP only runs in /api (allowed again in api/.htaccess). Blocks anything left over from WordPress or a placeholder.
+<FilesMatch "\.(php|phtml|phar)$">
+  Require all denied
+</FilesMatch>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -27,12 +41,18 @@ ErrorDocument 404 /404.html
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Browsers only load scripts, fonts and images from this site; no outside code can run.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  # Always use https for a year (only takes effect once a visitor has loaded the https site)
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header unset X-Powered-By
   # Hashed build files never change: cache for a year
   <If "%{REQUEST_URI} =~ m#^/_astro/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
-  <FilesMatch "\.(mp4|woff2|svg|ico)$">
+  <FilesMatch "\.(woff2|svg|ico|png|webmanifest)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   <FilesMatch "\.(html|json|xml|txt)$">
@@ -40,6 +60,6 @@ ErrorDocument 404 /404.html
   </FilesMatch>
 </IfModule>
 
-AddType video/mp4 .mp4
+AddType application/manifest+json .webmanifest
 AddType font/woff2 .woff2
 AddType image/avif .avif

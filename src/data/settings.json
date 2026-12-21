@@ -9,5 +9,6 @@
   "deliveryFeeKES": 300,
   "deliveryNote": "[Delivery within Nairobi. Confirm zones and fee with Karibu Bunna.]",
   "orderingOpen": true,
-  "previewNotice": true
+  "previewNotice": true,
+  "googleVerification": ""
 }

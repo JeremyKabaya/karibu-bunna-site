@@ -2,7 +2,23 @@
 // Karibu Bunna order backend: shared helpers. Not reachable directly (see api/.htaccess).
 declare(strict_types=1);
 
+// Never show PHP errors or versions to visitors; log them instead.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+if (function_exists('header_remove')) header_remove('X-Powered-By');
+header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow');
+set_exception_handler(function (Throwable $e): void {
+    error_log('[karibu] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    echo '{"error":"Something went wrong on our side. Please try again or message us on WhatsApp."}';
+});
+
 const KB_REF_RE = '/^KB-[A-Z0-9-]{6,40}$/';
+const KB_MAX_BODY = 65536;
 
 function kb_config(): array {
     static $cfg = null;
@@ -31,9 +47,38 @@ function kb_json(int $code, array $body): void {
 function kb_fail(int $code, string $msg): void { kb_json($code, ['error' => $msg]); }
 
 function kb_input(): array {
-    $raw = file_get_contents('php://input', false, null, 0, 65536) ?: '';
+    $raw = file_get_contents('php://input', false, null, 0, KB_MAX_BODY + 1) ?: '';
+    if (strlen($raw) > KB_MAX_BODY) kb_fail(413, 'That request is too large.');
     $data = json_decode($raw, true);
     return is_array($data) ? $data : [];
+}
+
+/**
+ * Guards every form endpoint the website calls: POST only, JSON only, from our own pages only.
+ * A JSON body cannot be sent cross-site without the browser asking first, and the Origin check
+ * refuses requests that other websites make in a visitor's name (CSRF).
+ */
+function kb_guard_post(): void {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') kb_fail(405, 'Use POST.');
+    if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > KB_MAX_BODY) kb_fail(413, 'That request is too large.');
+    $type = strtolower((string)($_SERVER['CONTENT_TYPE'] ?? ''));
+    if (!str_starts_with($type, 'application/json')) kb_fail(415, 'Unsupported request.');
+    $site = parse_url((string)kb_config()['site_url'], PHP_URL_HOST);
+    $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+    if ($origin !== '') {
+        $host = parse_url($origin, PHP_URL_HOST);
+        if (!$host || strcasecmp(preg_replace('/^www\./i', '', $host), preg_replace('/^www\./i', '', (string)$site)) !== 0) {
+            kb_fail(403, 'Request refused.');
+        }
+    }
+    if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') kb_fail(403, 'Request refused.');
+}
+
+/** Whole numbers only: "5; DROP", 1.9 or [1] are refused rather than quietly converted. */
+function kb_int($v): ?int {
+    if (is_int($v)) return $v;
+    if (is_string($v) && preg_match('/^\d{1,3}$/', $v)) return (int)$v;
+    return null;
 }
 
 function kb_str($v, int $max = 200): string {
@@ -50,7 +95,11 @@ function kb_dir(string $sub = ''): string {
 
 function kb_rate_limit(string $bucket, int $max, int $windowSec): void {
     $ip = $_SERVER['REMOTE_ADDR'] ?? 'x';
-    $file = kb_dir('rate') . '/' . $bucket . '-' . hash('sha256', $ip) . '.json';
+    $dir = kb_dir('rate');
+    if (random_int(1, 50) === 1) { // tidy old counters now and then
+        foreach (glob($dir . '/*.json') ?: [] as $old) if (filemtime($old) < time() - 86400) @unlink($old);
+    }
+    $file = $dir . '/' . $bucket . '-' . hash('sha256', $ip) . '.json';
     $now = time();
     $hits = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
     $hits = array_values(array_filter($hits, fn($t) => $t > $now - $windowSec));
@@ -73,11 +122,12 @@ function kb_price_order(array $lines, string $fulfilment): array {
     $out = [];
     $subtotal = 0;
     foreach (array_slice($lines, 0, 40) as $l) {
+        if (!is_array($l)) kb_fail(400, 'Please check the items in your order.');
         $kind = kb_str($l['kind'] ?? '', 10);
         $id = kb_str($l['id'] ?? '', 80);
         $variant = kb_str($l['variant'] ?? '', 120);
-        $qty = (int)($l['qty'] ?? 0);
-        if ($qty < 1 || $qty > 20) kb_fail(400, 'Please check the quantities in your order.');
+        $qty = kb_int($l['qty'] ?? null);
+        if ($qty === null || $qty < 1 || $qty > 20) kb_fail(400, 'Please check the quantities in your order.');
         if ($kind === 'menu') {
             $item = $cat['menu'][$id] ?? null;
             if (!$item || empty($item['available'])) kb_fail(409, 'Something in your order is no longer available. Please refresh the menu.');

@@ -1,0 +1,55 @@
+---
+// Home page dish carousel. Shows every menu item marked "Show in the home page carousel"
+// that has a photo. Swipe on phones, arrows and keyboard on desktop. No autoplay.
+import { getCollection } from 'astro:content';
+import Photo from '../Photo.astro';
+import settings from '../../data/settings.json';
+
+const dishes = (await getCollection('menu'))
+  .filter((m) => m.data.featured && m.data.image && m.data.available)
+  .sort((a, b) => a.data.order - b.data.order);
+const kes = (n: number) => `KES ${n.toLocaleString('en-KE')}`;
+---
+{dishes.length > 0 && (
+  <section id="dishes" class="dz" aria-labelledby="dzh">
+    <div class="wrap dz-head">
+      <div>
+        <p class="lab" style="color:#E6B422">From our kitchen tonight</p>
+        <h2 id="dzh" class="pf">Made to be shared, <em>still steaming.</em></h2>
+      </div>
+      <div class="dz-ctrl">
+        <span class="sp dz-count" aria-hidden="true" data-dz-count>01 / {String(dishes.length).padStart(2, '0')}</span>
+        <button class="lotbtn" type="button" aria-label="Previous dishes" data-dz-prev disabled>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5 L7 11 L13.5 17.5"/></svg>
+        </button>
+        <button class="lotbtn" type="button" aria-label="Next dishes" data-dz-next>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4.5 L15 11 L8.5 17.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <ul class="dz-track" data-dz-track tabindex="0" aria-label="Dishes, scroll sideways for more">
+      {dishes.map((d, i) => (
+        <li class="dz-card" aria-label={`${i + 1} of ${dishes.length}: ${d.data.title}`}>
+          <a href={`/menu/#${d.id}`} class="dz-ph" tabindex="-1" aria-hidden="true">
+            <Photo src={d.data.image!} alt="" ratio="dish" focus={d.data.imageFocus} sizes="(max-width: 760px) 84vw, (max-width: 1200px) 44vw, 400px" widths={[360, 540, 720, 840]} />
+          </a>
+          <div class="dz-body">
+            <p class="lab dz-cat">{d.data.category}</p>
+            <h3 class="pf dz-name"><a href={`/menu/#${d.id}`}>{d.data.title}</a>{d.data.amharic && <span class="ge" lang="am">{d.data.amharic}</span>}</h3>
+            <p class="dz-desc">{d.data.description}</p>
+            <div class="dz-row">
+              <span class="dz-price">{kes(d.data.price)}</span>
+              {settings.orderingOpen && (
+                <button type="button" class="btn b-or addbtn" data-add data-kind="menu" data-id={d.id} data-name={d.data.title} data-price={d.data.price}>Add<span class="sr"> {d.data.title} to your order</span></button>
+              )}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="wrap dz-foot">
+      <div class="dz-bar" aria-hidden="true"><i data-dz-bar></i></div>
+      <a class="btn b-cr" href="/menu/">See the full menu</a>
+    </div>
+  </section>
+)}

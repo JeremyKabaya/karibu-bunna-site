@@ -1,11 +1,11 @@
 ---
-import { Picture } from 'astro:assets';
+import Photo from '../Photo.astro';
 import platter from '../../assets/uploads/beyaynetu-platter.jpg';
 ---
 <section id="kitchen" aria-labelledby="kh" style="background:#14402F;color:#F6EFE3">
   <svg width="100%" height="28" aria-hidden="true" focusable="false" style="display:block"><rect width="100%" height="28" fill="url(#bandGreen)"/></svg>
   <div class="wrap kit">
-    <figure class="pillf"><Picture src={platter} formats={['avif']} fallbackFormat="webp" widths={[360, 560, 760]} sizes="(max-width: 760px) 88vw, 460px" alt="Beyaynetu seen from above: a round platter of lentil, chickpea and vegetable stews on teff injera" loading="lazy" decoding="async" /></figure>
+    <figure class="pillf"><Photo src={platter} alt="Beyaynetu seen from above: a round platter of lentil, chickpea and vegetable stews on teff injera" ratio="pill" sizes="(max-width: 760px) 80vw, 440px" widths={[360, 440, 600, 880]} /></figure>
     <div style="flex:1 1 460px;min-width:0">
       <p class="lab" style="color:#E6B422">Open 24/7 · 38 Muthangari Road, Lavington</p>
       <h2 id="kh" class="pf" style="font-size:clamp(40px,5vw,72px);line-height:1.02;letter-spacing:-.015em;font-weight:700;margin-top:16px">Hospitality <em style="font-weight:500;color:#E6B422">&amp; Heritage</em></h2>

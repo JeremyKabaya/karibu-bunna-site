@@ -14,6 +14,10 @@ const menu = defineCollection({
       description: z.string().default(''),
       image: image().optional(),
       imageAlt: z.string().optional(),
+      // Which part of the photo to keep when it is cropped to the standard 4:3 shape.
+      imageFocus: z.enum(['auto', 'center', 'top', 'bottom', 'left', 'right']).default('auto'),
+      // Show this dish in the home page carousel (needs a photo).
+      featured: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
       available: z.boolean().default(true),
       order: z.number().default(100),

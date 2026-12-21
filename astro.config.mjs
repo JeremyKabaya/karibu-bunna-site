@@ -10,6 +10,8 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'always' },
   compressHTML: true,
+  // Never inline scripts or assets into the HTML, so the strict security policy can allow only our own files.
+  vite: { build: { assetsInlineLimit: 0 } },
   image: { responsiveStyles: false },
-  integrations: [sitemap({ filter: (page) => !page.includes('/order/') && !page.includes('/checkout/') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/order/') && !page.includes('/checkout/'), lastmod: new Date() })],
 });

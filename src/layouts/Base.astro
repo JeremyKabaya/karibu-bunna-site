@@ -16,6 +16,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import settings from '../data/settings.json';
+import { getImage } from 'astro:assets';
+import shareDefault from '../assets/uploads/habesha-spread-wide.jpg';
 
 interface Props {
   title: string;
@@ -24,8 +26,14 @@ interface Props {
   noindex?: boolean;
   schema?: Record<string, unknown> | Record<string, unknown>[];
   ogImage?: string;
+  /** Short page name for the breadcrumb trail shown to search engines (inner pages only). */
+  crumb?: string;
 }
-const { title, description, home = false, noindex = false, schema, ogImage } = Astro.props;
+const { title, description, home = false, noindex = false, schema, ogImage, crumb } = Astro.props;
+// Default share picture for WhatsApp, Facebook, X and LinkedIn: 1200 x 630, cropped at build time.
+const share = ogImage ?? (await getImage({ src: shareDefault, width: 1200, height: 630, fit: 'cover', position: 'attention', format: 'jpg', quality: 78 })).src;
+const shareUrl = new URL(share, Astro.site).href;
+const hasPhone = /\d{6,}/.test(settings.phoneDisplay.replace(/\D/g, '')) && !settings.phoneDisplay.includes('[');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
 
@@ -36,7 +44,10 @@ const business = {
   name: 'Karibu Bunna',
   description: 'Ethiopian coffee house, specialty roastery and Habesha kitchen in Lavington, Nairobi. Open 24 hours.',
   url: `${site}/`,
-  image: ogImage ? new URL(ogImage, Astro.site).href : undefined,
+  image: shareUrl,
+  logo: `${site}/icon-512.png`,
+  telephone: hasPhone ? settings.phoneDisplay : undefined,
+  acceptsReservations: true,
   servesCuisine: ['Ethiopian', 'Coffee'],
   priceRange: 'KSh',
   address: {
@@ -56,7 +67,17 @@ const business = {
   sameAs: [settings.instagram],
   parentOrganization: { '@type': 'Organization', name: 'ATP Investments Ltd (African Trusted Partners)' },
 };
-const graph = [business, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
+const breadcrumbs = crumb
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+        { '@type': 'ListItem', position: 2, name: crumb, item: canonical },
+      ],
+    }
+  : null;
+const graph = [business, ...(breadcrumbs ? [breadcrumbs] : []), ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
 ---
 <!doctype html>
 <html lang="en">
@@ -69,6 +90,9 @@ const graph = [business, ...(schema ? (Array.isArray(schema) ? schema : [schema]
   {(noindex || settings.previewNotice) && <meta name="robots" content="noindex" />}
   <meta name="theme-color" content="#4A0F2E" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  {settings.googleVerification && <meta name="google-site-verification" content={settings.googleVerification} />}
   <link rel="preload" href={spartanUrl} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={playfairUrl} as="font" type="font/woff2" crossorigin />
   <meta property="og:type" content="website" />
@@ -76,8 +100,15 @@ const graph = [business, ...(schema ? (Array.isArray(schema) ? schema : [schema]
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).href} />}
+  <meta property="og:locale" content="en_KE" />
+  <meta property="og:image" content={shareUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A spread of Ethiopian dishes on injera at Karibu Bunna" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={shareUrl} />
   <script type="application/ld+json" set:html={JSON.stringify(graph)} />
 </head>
 <body class={home ? 'is-home' : 'is-page'}>

@@ -3,7 +3,7 @@
 media:
   input: src/assets/uploads
   output: ../../assets/uploads
-  extensions: [jpg, jpeg, png, webp, avif]
+  extensions: [jpg, jpeg, png, webp]
 
 content:
   - name: menu
@@ -25,8 +25,15 @@ content:
           values: [Coffee & ceremony, Habesha mains, To share, Fasting & vegetarian]
       - { name: price, label: Price (KES), type: number, required: true }
       - { name: description, label: Description, type: text }
-      - { name: image, label: Photo, type: image }
+      - { name: image, label: Photo (any size; the site crops it to the standard 4:3 shape), type: image }
       - { name: imageAlt, label: Photo description (for screen readers and Google), type: string }
+      - name: imageFocus
+        label: Keep which part of the photo when cropping
+        type: select
+        default: auto
+        options:
+          values: [auto, center, top, bottom, left, right]
+      - { name: featured, label: Show in the home page carousel (needs a photo), type: boolean, default: false }
       - name: tags
         label: Labels
         type: select
@@ -85,4 +92,5 @@ content:
       - { name: deliveryFeeKES, label: Delivery fee (KES), type: number }
       - { name: deliveryNote, label: Delivery note, type: text }
       - { name: orderingOpen, label: Online ordering open, type: boolean }
+      - { name: googleVerification, label: Google Search Console verification code (the content="..." value only), type: string }
       - { name: previewNotice, label: Preview mode (shows the sample-prices banner and keeps Google out). Turn off at launch, type: boolean }

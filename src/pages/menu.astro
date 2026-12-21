@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import Photo from '../components/Photo.astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import settings from '../data/settings.json';
@@ -29,8 +29,9 @@ const schema = {
 };
 ---
 <Base
-  title="Menu: Habesha Food & Ethiopian Coffee | Order Online · Karibu Bunna, Lavington"
-  description="Tibs, kitfo, beyaynetu and more on teff injera, plus the jebena coffee ceremony and single-origin brews. Order online for pickup at Muthangari Road or delivery in Nairobi. Pay with M-Pesa or card."
+  crumb="Menu"
+  title="Menu & Online Ordering | Karibu Bunna, Lavington Nairobi"
+  description="Tibs, kitfo, beyaynetu on teff injera, the jebena coffee ceremony and single-origin brews. Order online for pickup or Nairobi delivery; pay by M-Pesa or card."
   schema={schema}
 >
   <section class="pg-head pg-head--green">
@@ -52,7 +53,7 @@ const schema = {
           {items.filter((i) => i.data.category === c).map((i) => (
             <li class="mcard" id={i.id}>
               {i.data.image ? (
-                <Picture src={i.data.image} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 720]} sizes="(max-width: 760px) 92vw, 380px" alt={i.data.imageAlt ?? i.data.title} loading="lazy" decoding="async" class="mcard-img" />
+                <Photo src={i.data.image} alt={i.data.imageAlt ?? i.data.title} ratio="dish" focus={i.data.imageFocus} sizes="(max-width: 760px) 92vw, (max-width: 1200px) 46vw, 380px" widths={[360, 540, 720, 840]} class="mcard-img" />
               ) : (
                 <div class="mcard-img mcard-tile" aria-hidden="true"><svg viewBox="-3 -3 106 106" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><use href="#tBean" /></svg></div>
               )}

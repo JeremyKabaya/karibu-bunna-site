@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# The workflow can read the code and nothing else in the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -81,7 +85,8 @@ jobs:
 
       - name: Upload to Namecheap (FTPS)
         if: env.HAS_FTP == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        # Pinned to the exact reviewed release (v4.3.5) so a changed tag can never run new code with your FTP password.
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -111,3 +116,42 @@ jobs:
             echo "- Home page: does NOT show the new site yet" >> "$GITHUB_STEP_SUMMARY"
             echo "::warning::Upload finished but $base/ does not show the new site. Either the files went to the wrong folder (set the variable FTP_SERVER_DIR to public_html/ if you use the main cPanel login), or the domain does not point to this hosting yet."
           fi
+
+      - name: Security check of the live site
+        if: env.HAS_FTP == 'true'
+        run: |
+          base="$SITE_SCHEME://$SITE_HOST"
+          fails=0
+          row() { echo "| $1 | $2 | $3 |" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          code() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@" || echo 000; }
+          {
+            echo ""
+            echo "## Security check"
+            echo "| Check | Result | Expected |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          headers="$(curl -sI --max-time 20 "$base/" | tr -d '\r' | tr 'A-Z' 'a-z')"
+          for h in content-security-policy strict-transport-security x-content-type-options x-frame-options referrer-policy permissions-policy; do
+            if echo "$headers" | grep -q "^$h:"; then row "Header $h" "present" "present"; else row "Header $h" "MISSING" "present"; fails=$((fails+1)); fi
+          done
+          if echo "$headers" | grep -qE '^x-powered-by:'; then row "Server version hidden" "LEAKS" "hidden"; fails=$((fails+1)); else row "Server version hidden" "yes" "hidden"; fi
+          # Things that must never be reachable
+          for path in /.ftp-deploy-sync-state.json /.htaccess /api/_lib.php /api/ /README.md /index.php /wp-login.php /karibu-config.php; do
+            c="$(code "$base$path")"
+            case "$c" in 403|404) row "Blocked: $path" "$c" "403 or 404" ;; *) row "Blocked: $path" "$c" "403 or 404"; fails=$((fails+1)) ;; esac
+          done
+          # The order endpoints answer, but only the right way
+          c="$(code "$base/api/checkout.php")"
+          case "$c" in 405|503) row "Order API refuses GET" "$c" "405 (or 503 until payments are set up)" ;; *) row "Order API refuses GET" "$c" "405/503"; fails=$((fails+1)) ;; esac
+          c="$(code -X POST -H 'Content-Type: application/json' -H 'Origin: https://evil.example' --data '{}' "$base/api/checkout.php")"
+          case "$c" in 403|503) row "Order API refuses other websites" "$c" "403 (or 503 until payments are set up)" ;; *) row "Order API refuses other websites" "$c" "403/503"; fails=$((fails+1)) ;; esac
+          c="$(code -X POST --data '{}' "$base/api/webhook.php")"
+          case "$c" in 401|503) row "Payment webhook refuses unsigned calls" "$c" "401 (or 503 until payments are set up)" ;; *) row "Payment webhook refuses unsigned calls" "$c" "401/503"; fails=$((fails+1)) ;; esac
+          if [ "$SITE_SCHEME" = "https" ]; then
+            loc="$(curl -sI --max-time 20 "http://$SITE_HOST/" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')"
+            case "$loc" in https://*) row "http redirects to https" "yes" "yes" ;; *) row "http redirects to https" "no ($loc)" "yes"; fails=$((fails+1)) ;; esac
+          fi
+          cache="$(curl -sI --max-time 20 "$base$(curl -s --max-time 20 "$base/" | grep -oE '/_astro/[^"]+\.js' | head -1)" | tr -d '\r' | awk 'tolower($1)=="cache-control:"{$1="";print}')"
+          row "Long cache on build files" "${cache:-none}" "max-age=31536000"
+          echo "Security check: $fails problem(s). Details are in the run summary."
+          if [ "$fails" -gt 0 ]; then echo "::warning::Security check found $fails problem(s). Open this run's summary for the table."; fi

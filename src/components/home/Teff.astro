@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import Photo from '../Photo.astro';
 import injera from '../../assets/uploads/tibs-injera-wrap.jpg';
 import { nutrients } from '../../data/teff';
 interface Props { full?: boolean }
@@ -17,7 +17,7 @@ const Sub = full ? 'h2' : 'h3';
         <p class="teff-lede">Every injera starts with teff, an ancient grain from the Ethiopian highlands, each seed about the size of a poppy seed. Its batter is left to ferment for days, which gives injera its gentle sourness and its famous bubbles.</p>
       </div>
       <figure class="teff-fig">
-        <Picture src={injera} formats={['avif']} fallbackFormat="webp" widths={[420, 640, 900]} sizes="(max-width: 760px) 92vw, 440px" alt="Tibs and green peppers folded inside soft teff injera, its bubbled surface showing" loading={full ? "eager" : "lazy"} fetchpriority={full ? "high" : "auto"} decoding="async" />
+        <Photo src={injera} alt="Tibs and green peppers folded inside soft teff injera, its bubbled surface showing" ratio="dish" sizes="(max-width: 760px) 92vw, 440px" widths={[360, 540, 720, 880]} eager={full} />
         <figcaption class="lab">Teff injera, folded around tibs</figcaption>
       </figure>
     </div>

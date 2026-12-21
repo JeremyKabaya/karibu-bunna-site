@@ -6,6 +6,8 @@ description: "Beef tibs with fresh ayib, the mild Ethiopian cottage cheese, and 
 image: "../../assets/uploads/shekla-tibs-ayib.jpg"
 imageAlt: "Beef tibs with crumbled ayib and a bowl of yoghurt on a white plate"
 tags: []
+imageFocus: "auto"
+featured: true
 available: true
 order: 11
 ---
