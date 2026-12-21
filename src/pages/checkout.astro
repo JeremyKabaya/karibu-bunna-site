@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import settings from '../data/settings.json';
+---
+<Base title="Checkout | Karibu Bunna" description="Complete your Karibu Bunna order." noindex>
+  <section class="pg-head pg-head--slim">
+    <div class="wrap">
+      <h1 class="pf pg-h">Checkout</h1>
+      <p class="pg-lede">Pay securely with M-Pesa or card on Paystack. We confirm your order by email and WhatsApp.</p>
+    </div>
+  </section>
+  <div class="wrap co" data-checkout data-delivery-fee={settings.deliveryFeeKES}>
+    <form class="co-form" id="coform" novalidate>
+      <fieldset class="co-set">
+        <legend class="pf">How would you like it?</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="fulfilment" value="pickup" checked /><span>Pickup · 38 Muthangari Road</span></label>
+          <label class="pill"><input type="radio" name="fulfilment" value="delivery" /><span>Delivery in Nairobi</span></label>
+        </div>
+        <div class="co-deliv" data-deliv hidden>
+          <label class="fld"><span class="lab">Area</span><input name="area" autocomplete="address-level3" placeholder="e.g. Kilimani" /></label>
+          <label class="fld"><span class="lab">Street, building and landmark</span><textarea name="address" rows="2" autocomplete="street-address"></textarea></label>
+          <p class="co-note">{settings.deliveryNote}</p>
+        </div>
+        <label class="fld"><span class="lab">When</span>
+          <select name="when"><option value="asap">As soon as possible</option><option value="later">Later today (say when in the notes)</option></select>
+        </label>
+      </fieldset>
+      <fieldset class="co-set">
+        <legend class="pf">Your details</legend>
+        <label class="fld"><span class="lab">Full name</span><input name="name" required autocomplete="name" /></label>
+        <label class="fld"><span class="lab">Phone (WhatsApp)</span><input name="phone" required type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" /></label>
+        <label class="fld"><span class="lab">Email (for your receipt)</span><input name="email" required type="email" autocomplete="email" /></label>
+        <label class="fld"><span class="lab">Notes for the kitchen</span><textarea name="notes" rows="3" maxlength="500" placeholder="Allergies, spice level, raw or cooked kitfo…"></textarea></label>
+        <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      </fieldset>
+      <p class="co-err" role="alert" data-co-err hidden></p>
+      <button type="submit" class="btn b-or co-pay" data-co-pay>Pay with M-Pesa or card</button>
+      <p class="co-fine">You will finish payment on Paystack’s secure page, then come straight back here. By ordering you agree to our <a href="/policies/">ordering, delivery and refund terms</a>.</p>
+    </form>
+    <aside class="co-sum" aria-labelledby="sumh">
+      <h2 id="sumh" class="pf">Your order</h2>
+      <ul class="co-lines" data-co-lines></ul>
+      <p class="co-row"><span>Subtotal</span><span data-co-sub>KES 0</span></p>
+      <p class="co-row" data-co-delrow hidden><span>Delivery</span><span data-co-del>KES 0</span></p>
+      <p class="co-row co-tot"><span>Total</span><strong data-co-tot>KES 0</strong></p>
+      <p class="co-empty" data-co-empty hidden>Your order is empty. <a href="/menu/">Browse the menu</a>.</p>
+    </aside>
+  </div>
+</Base>
+<script>
+  import '../scripts/checkout.js';
+</script>

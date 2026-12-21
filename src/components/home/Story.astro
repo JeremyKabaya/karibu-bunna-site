@@ -1,0 +1,23 @@
+---
+import { Picture } from 'astro:assets';
+import poster from '../../assets/brand/kb-poster-illustration.webp';
+---
+<section id="story" style="background:#F6EFE3;color:#2A0A1B">
+  <svg width="100%" height="28" aria-hidden="true" focusable="false" style="display:block"><rect width="100%" height="28" fill="url(#bandCream)"/></svg>
+  <div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;gap:56px clamp(32px,6vw,96px);padding-top:96px;padding-bottom:104px">
+    <div style="flex:1 1 520px;min-width:0">
+      <p class="lab" style="color:#6B2147">The Karibu Bunna idea</p>
+      <h2 class="pf" style="font-size:clamp(46px,6vw,88px);line-height:1;letter-spacing:-.02em;color:#4A0F2E;font-weight:700;margin-top:20px">From the land <em style="font-weight:500;color:#D4551A">to the K.</em></h2>
+      <p style="font-size:19px;line-height:1.7;color:#4A2E3A;margin-top:26px;max-width:540px">Coffee with leaf, the roasted bean, the sunrise and the coffee farms: four moments of one story, drawn into one mark.</p>
+      <ol style="margin-top:36px;max-width:560px;border-top:1px solid rgba(74,15,46,.3)">
+        <li><a href="#c1" style="display:flex;align-items:center;gap:20px;min-height:68px;padding:10px 0;text-decoration:none;border-bottom:1px solid rgba(74,15,46,.3)"><span class="sp" style="width:34px;color:#2F3063;font-size:18px">01</span><span><b class="pf" style="font-size:20px">The coffee leaf</b><br><span style="font-size:15px;color:#4A2E3A">The plant where every cup begins.</span></span></a></li>
+        <li><a href="#c2" style="display:flex;align-items:center;gap:20px;min-height:68px;padding:10px 0;text-decoration:none;border-bottom:1px solid rgba(74,15,46,.3)"><span class="sp" style="width:34px;color:#1E5C54;font-size:18px">02</span><span><b class="pf" style="font-size:20px">The farm rows</b><br><span style="font-size:15px;color:#4A2E3A">The high-altitude farms we buy from.</span></span></a></li>
+        <li><a href="#c3" style="display:flex;align-items:center;gap:20px;min-height:68px;padding:10px 0;text-decoration:none;border-bottom:1px solid rgba(74,15,46,.3)"><span class="sp" style="width:34px;color:#6B2147;font-size:18px">03</span><span><b class="pf" style="font-size:20px">The roasted bean</b><br><span style="font-size:15px;color:#4A2E3A">Small-batch roasting, brought to life.</span></span></a></li>
+        <li><a href="#c4" style="display:flex;align-items:center;gap:20px;min-height:68px;padding:10px 0;text-decoration:none;border-bottom:1px solid rgba(74,15,46,.3)"><span class="sp" style="width:34px;color:#B8470F;font-size:18px">04</span><span><b class="pf" style="font-size:20px">The sunrise</b><br><span style="font-size:15px;color:#4A2E3A">A new day, and a warm Karibu welcome.</span></span></a></li>
+      </ol>
+    </div>
+    <figure style="flex:1 1 400px;max-width:560px;margin:0 auto">
+      <Picture src={poster} formats={['avif']} fallbackFormat="webp" widths={[400, 560, 700, 900]} sizes="(max-width: 760px) 92vw, 560px" alt="Illustration: a terraced coffee hill under a rising sun, a roasted bean framed by coffee cherries and leaves, inside a geometric Ethiopian border" style="width:100%;height:auto;border-radius:4px" loading="lazy" decoding="async" />
+    </figure>
+  </div>
+</section>

@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import settings from '../data/settings.json';
+const lots = (await getCollection('coffee')).sort((a, b) => a.data.order - b.data.order);
+const tileId = { sun: '#tSun', rows: '#tRows', leaf: '#tLeaf', bean: '#tBean' } as const;
+const kes = (n: number) => `KES ${n.toLocaleString('en-KE')}`;
+const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
+const schema = lots.map((l) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `Karibu Bunna ${l.data.origin} single-origin coffee`,
+  brand: { '@type': 'Brand', name: 'Karibu Bunna' },
+  description: `Single-origin ${l.data.origin} coffee, roasted in small batches in Nairobi.`,
+  url: `${site}/shop/#${l.id}`,
+  offers: {
+    '@type': 'AggregateOffer',
+    priceCurrency: 'KES',
+    lowPrice: Math.min(...l.data.sizes.map((s) => s.price)),
+    highPrice: Math.max(...l.data.sizes.map((s) => s.price)),
+    offerCount: l.data.sizes.length,
+    availability: l.data.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+  },
+}));
+---
+<Base
+  title="Buy Single-Origin East African Coffee Beans in Nairobi | Karibu Bunna Roastery"
+  description="Small-batch roasted single-origin coffee from Ethiopia, Kenya and East Africa. Whole bean or ground for jebena, espresso, filter or French press. Pickup in Lavington or delivery in Nairobi."
+  schema={schema}
+>
+  <section class="pg-head">
+    <div class="wrap">
+      <p class="lab" style="color:#FF9A3C">Roasted in Lavington, Nairobi</p>
+      <h1 class="pf pg-h">Coffee to take home, <em>roasted this week.</em></h1>
+      <p class="pg-lede">Single-origin lots from the East African highlands, roasted in small batches and ground to order for the way you brew.</p>
+    </div>
+  </section>
+  <section class="wrap shop">
+    {lots.map((l, i) => (
+      <article class="bag" id={l.id} aria-labelledby={`bh-${l.id}`}>
+        <div class="bag-art" style={`background:${l.data.color};color:${l.data.ink}`}>
+          <span class="nm" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <svg viewBox="-3 -3 106 106" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><use href={tileId[l.data.tile]} /></svg>
+          <span class="og pf">{l.data.origin}</span>
+        </div>
+        <div class="bag-in">
+          <h2 class="pf bag-h" id={`bh-${l.id}`}>{l.data.origin} · <em>{l.data.lotName}</em></h2>
+          <dl class="bag-dl">
+            <div><dt>Region</dt><dd>{l.data.region}</dd></div>
+            <div><dt>Altitude</dt><dd>{l.data.altitude}</dd></div>
+            <div><dt>Process</dt><dd>{l.data.process}</dd></div>
+            <div><dt>In the cup</dt><dd>{l.data.notes}</dd></div>
+          </dl>
+          {l.data.available && settings.orderingOpen ? (
+            <form class="bag-form" data-bag data-id={l.id} data-name={`${l.data.origin} coffee`}>
+              <fieldset>
+                <legend class="lab">Size</legend>
+                <div class="pills">
+                  {l.data.sizes.map((s, si) => (
+                    <label class="pill"><input type="radio" name="size" value={s.label} data-price={s.price} checked={si === 0} /><span>{s.label} · {kes(s.price)}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <label class="fld"><span class="lab">Grind</span>
+                <select name="grind">{l.data.grinds.map((g) => <option>{g}</option>)}</select>
+              </label>
+              <button type="submit" class="btn b-pl">Add to order</button>
+            </form>
+          ) : (
+            <p class="lab" style="color:#6B2147;margin-top:20px">Sold out for now</p>
+          )}
+        </div>
+      </article>
+    ))}
+    <p class="menu-foot">Buying for a café, hotel or office, or need green coffee? <a href="/wholesale/">Ask for wholesale prices</a>.</p>
+  </section>
+</Base>

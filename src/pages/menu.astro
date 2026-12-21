@@ -1,0 +1,81 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import settings from '../data/settings.json';
+
+const order = ['Coffee & ceremony', 'Habesha mains', 'To share', 'Fasting & vegetarian'];
+const items = (await getCollection('menu')).sort((a, b) => a.data.order - b.data.order);
+const cats = [...new Set([...order.filter((c) => items.some((i) => i.data.category === c)), ...items.map((i) => i.data.category)])];
+const slug = (s: string) => s.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const kes = (n: number) => `KES ${n.toLocaleString('en-KE')}`;
+const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Menu',
+  name: 'Karibu Bunna menu',
+  url: `${site}/menu/`,
+  inLanguage: 'en',
+  hasMenuSection: cats.map((c) => ({
+    '@type': 'MenuSection',
+    name: c,
+    hasMenuItem: items.filter((i) => i.data.category === c).map((i) => ({
+      '@type': 'MenuItem',
+      name: i.data.title,
+      description: i.data.description,
+      offers: { '@type': 'Offer', price: i.data.price, priceCurrency: 'KES', availability: i.data.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' },
+    })),
+  })),
+};
+---
+<Base
+  title="Menu: Habesha Food & Ethiopian Coffee | Order Online · Karibu Bunna, Lavington"
+  description="Tibs, kitfo, beyaynetu and more on teff injera, plus the jebena coffee ceremony and single-origin brews. Order online for pickup at Muthangari Road or delivery in Nairobi. Pay with M-Pesa or card."
+  schema={schema}
+>
+  <section class="pg-head pg-head--green">
+    <div class="wrap">
+      <p class="lab" style="color:#E6B422">Order online · pickup or Nairobi delivery</p>
+      <h1 class="pf pg-h">The menu, <em>ready when you are.</em></h1>
+      <p class="pg-lede">Habesha dishes on teff injera and coffee brewed the slow way. We never close, so order for now or for later. Pay with M-Pesa or card.</p>
+      <nav class="catnav" aria-label="Menu sections">
+        {cats.map((c) => <a href={`#${slug(c)}`}>{c}</a>)}
+      </nav>
+    </div>
+  </section>
+  {!settings.orderingOpen && <p class="wrap notice">Online ordering is paused right now. You are welcome to visit us at 38 Muthangari Road.</p>}
+  {cats.map((c) => (
+    <section class="msec" id={slug(c)} aria-labelledby={`h-${slug(c)}`}>
+      <div class="wrap">
+        <h2 class="pf msec-h" id={`h-${slug(c)}`}>{c}</h2>
+        <ul class="mgrid">
+          {items.filter((i) => i.data.category === c).map((i) => (
+            <li class="mcard" id={i.id}>
+              {i.data.image ? (
+                <Picture src={i.data.image} formats={['avif']} fallbackFormat="webp" widths={[320, 480, 720]} sizes="(max-width: 760px) 92vw, 380px" alt={i.data.imageAlt ?? i.data.title} loading="lazy" decoding="async" class="mcard-img" />
+              ) : (
+                <div class="mcard-img mcard-tile" aria-hidden="true"><svg viewBox="-3 -3 106 106" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><use href="#tBean" /></svg></div>
+              )}
+              <div class="mcard-body">
+                <h3 class="pf mcard-h">{i.data.title} {i.data.amharic && <span class="ge mcard-am" lang="am">{i.data.amharic}</span>}</h3>
+                <p class="mcard-d">{i.data.description}</p>
+                {i.data.tags.length > 0 && <ul class="mtags">{i.data.tags.map((t) => <li>{t}</li>)}</ul>}
+                <div class="mcard-row">
+                  <span class="mcard-p">{kes(i.data.price)}</span>
+                  {i.data.available && settings.orderingOpen ? (
+                    <button type="button" class="btn b-pl addbtn" data-add data-kind="menu" data-id={i.id} data-name={i.data.title} data-price={i.data.price}>Add<span class="sr"> {i.data.title} to your order</span></button>
+                  ) : (
+                    <span class="lab" style="color:#6B2147">Not available today</span>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <section class="wrap menu-foot">
+    <p>Allergies or dietary needs? Tell us in the order notes, or ask about today’s injera if you avoid gluten. Delivery within Nairobi is {kes(settings.deliveryFeeKES)}. {settings.deliveryNote}</p>
+  </section>
+</Base>

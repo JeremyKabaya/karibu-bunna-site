@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Supply from '../components/home/Supply.astro';
+---
+<Base
+  title="Wholesale Coffee, Green Beans & Private Label | Karibu Bunna, Nairobi"
+  description="Green and roasted single-origin coffee from Ethiopia, Kenya and East Africa for roasters, traders, hotels, restaurants and offices. Export certified (COA, ICO, phytosanitary). Request a sample or quote."
+>
+  <section class="pg-head">
+    <div class="wrap">
+      <p class="lab" style="color:#FF9A3C">Roasters, importers, cafés &amp; hotels</p>
+      <h1 class="pf pg-h">Wholesale &amp; private label, <em>traceable to the lot.</em></h1>
+      <p class="pg-lede">Green coffee by the sack, small-batch roasted whole bean, or a roast and pack under your own name. Every shipment is certified for export: COA, ICO and phytosanitary.</p>
+    </div>
+  </section>
+  <section class="wrap qf-wrap" aria-labelledby="qh">
+    <h2 id="qh" class="pf">Request a sample or quote</h2>
+    <form class="qf" id="quoteform" novalidate>
+      <div class="qf-grid">
+        <label class="fld"><span class="lab">Your name</span><input name="name" required autocomplete="name" /></label>
+        <label class="fld"><span class="lab">Company</span><input name="org" autocomplete="organization" /></label>
+        <label class="fld"><span class="lab">Email</span><input name="email" type="email" required autocomplete="email" /></label>
+        <label class="fld"><span class="lab">Phone or WhatsApp</span><input name="phone" type="tel" autocomplete="tel" /></label>
+        <label class="fld"><span class="lab">Country</span><input name="country" autocomplete="country-name" /></label>
+        <label class="fld"><span class="lab">Interested in</span>
+          <select name="interest"><option>Green coffee</option><option>Roasted whole bean</option><option>Private label</option><option>Samples first</option></select>
+        </label>
+        <label class="fld"><span class="lab">Monthly volume (approx.)</span><input name="volume" placeholder="e.g. 60 kg, or 1 container" /></label>
+      </div>
+      <label class="fld"><span class="lab">Tell us more</span><textarea name="message" rows="4" maxlength="2000"></textarea></label>
+      <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <p class="co-err" role="alert" data-q-msg hidden></p>
+      <button class="btn b-pl" type="submit">Send request</button>
+    </form>
+  </section>
+  <Supply />
+</Base>
+<script>
+  import '../scripts/quote.js';
+</script>

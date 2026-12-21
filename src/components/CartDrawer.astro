@@ -1,0 +1,17 @@
+<dialog class="cart" id="cart" aria-labelledby="cart-h">
+  <div class="cart-in">
+    <div class="cart-top">
+      <h2 id="cart-h" class="pf">Your order</h2>
+      <button type="button" class="xbtn" data-cart-close aria-label="Close your order">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"/></svg>
+      </button>
+    </div>
+    <p class="cart-empty" data-cart-empty>Nothing here yet. Pick something from the <a href="/menu/">menu</a> or our <a href="/shop/">coffee</a>.</p>
+    <ul class="cart-lines" data-cart-lines></ul>
+    <div class="cart-foot" data-cart-foot hidden>
+      <p class="cart-sub"><span>Subtotal</span><strong data-cart-subtotal>KES 0</strong></p>
+      <p class="cart-hint">Delivery (if you choose it) is added at checkout.</p>
+      <a class="btn b-or" href="/checkout/" style="width:100%">Checkout</a>
+    </div>
+  </div>
+</dialog>

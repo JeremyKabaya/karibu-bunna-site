@@ -1,0 +1,41 @@
+---
+import MarkFoot from './MarkFoot.astro';
+import settings from '../data/settings.json';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap" style="padding-top:72px;padding-bottom:36px">
+    <div style="display:flex;flex-wrap:wrap;gap:48px 64px;justify-content:space-between">
+      <div style="flex:1 1 320px;min-width:0">
+        <div style="display:flex;align-items:center;gap:16px">
+          <MarkFoot />
+          <span class="sp" style="font-size:34px;line-height:.9;letter-spacing:.02em">Karibu<br>Bunna</span>
+        </div>
+        <p class="pf" style="font-size:28px;line-height:1.2;margin-top:28px;max-width:340px;font-weight:700">Let&rsquo;s bring <em style="font-weight:500;color:#FFB36B">East Africa</em> to your cup.</p>
+      </div>
+      <div style="flex:1 1 240px;min-width:0">
+        <p class="lab" style="color:#FF9A3C;margin-bottom:10px">Café &amp; Roastery</p>
+        <address style="font-style:normal;font-size:16px;line-height:1.7;color:#E9D9DF">Karibu Bunna Café &amp; Roastery<br>38 Muthangari Road, Lavington<br>Nairobi, Kenya<br>Open 24 hours, 7 days a week</address>
+      </div>
+      <div style="flex:1 1 200px;min-width:0">
+        <p class="lab" style="color:#FF9A3C;margin-bottom:10px">Contact</p>
+        <a class="fl" href={`mailto:${settings.email}`}>{settings.email}</a>
+        {settings.whatsapp && <a class="fl" href={`https://wa.me/${settings.whatsapp}`}>WhatsApp us</a>}
+        <a class="fl" href={settings.instagram} rel="noopener">Instagram · @karibubunna</a>
+        <a class="fl" href="https://atp.africa" rel="noopener">atp.africa</a>
+      </div>
+      <div style="flex:1 1 160px;min-width:0">
+        <p class="lab" style="color:#FF9A3C;margin-bottom:10px">Explore</p>
+        <a class="fl" href="/menu/">Menu &amp; ordering</a>
+        <a class="fl" href="/shop/">Coffee to take home</a>
+        <a class="fl" href="/teff/">Teff &amp; injera</a>
+        <a class="fl" href="/wholesale/">Wholesale &amp; private label</a>
+        <a class="fl" href="/policies/">Ordering, delivery &amp; refunds</a>
+      </div>
+    </div>
+    <div style="margin-top:56px;padding-top:24px;border-top:1px solid rgba(246,239,227,.18);display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between;font-size:14px;color:#D9C3CE">
+      <span>© {year} Karibu Bunna · A house of ATP Investments Ltd · African Trusted Partners · Source. Structure. Supply.</span>
+      <span class="ge">ቡና · ሰላም</span>
+    </div>
+  </div>
+</footer>

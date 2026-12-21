@@ -1,0 +1,39 @@
+---
+import MarkHdr from './MarkHdr.astro';
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const path = Astro.url.pathname;
+const links = [
+  { href: '/menu/', label: 'Menu' },
+  { href: '/shop/', label: 'Coffee' },
+  { href: '/teff/', label: 'Teff' },
+  { href: '/wholesale/', label: 'Wholesale' },
+  { href: home ? '#story' : '/#story', label: 'Our story' },
+];
+---
+<header class:list={['hdr', { 'hdr--solid': !home }]} id="hdr">
+  <div class="wrap hdr-in">
+    <a href="/" aria-label="Karibu Bunna, home" class="brand">
+      <MarkHdr />
+      <span class="sp" style="font-size:20px;line-height:.9;letter-spacing:.02em">Karibu<br>Bunna</span>
+    </a>
+    <nav aria-label="Primary" class="hdr-nav">
+      {links.map((l) => <a class="nv" href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <div class="hdr-act">
+      <span class="lab hdr-open"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0 L12 6 L6 12 L0 6Z" fill="#7FB89A"/></svg>Open 24/7</span>
+      <button type="button" class="cartbtn" data-cart-open aria-label="Open your order (0 items)">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.4 11.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <span class="cartcount" data-cart-count hidden>0</span>
+      </button>
+      <a class="btn b-or hb" href="/menu/" style="min-height:44px;padding:0 22px">Order now</a>
+      <details class="mnav">
+        <summary aria-label="More pages"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h16M3 11h16M3 16h16"/></svg></summary>
+        <nav aria-label="Mobile">
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+          <a href="/policies/">Ordering &amp; refunds</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

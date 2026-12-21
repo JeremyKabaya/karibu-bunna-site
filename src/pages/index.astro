@@ -1,0 +1,40 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import Story from '../components/home/Story.astro';
+import Chapters from '../components/home/Chapters.astro';
+import Reveal from '../components/home/Reveal.astro';
+import Doors from '../components/home/Doors.astro';
+import Lots from '../components/home/Lots.astro';
+import Kitchen from '../components/home/Kitchen.astro';
+import Reel from '../components/home/Reel.astro';
+import Teff from '../components/home/Teff.astro';
+import Gather from '../components/home/Gather.astro';
+import Supply from '../components/home/Supply.astro';
+import Next from '../components/home/Next.astro';
+import spread from '../assets/uploads/habesha-spread-wide.jpg';
+const og = await getImage({ src: spread, format: 'jpg', width: 1200, quality: 78 });
+---
+<Base
+  home
+  title="Karibu Bunna | Ethiopian Coffee House, Roastery & Habesha Kitchen in Lavington, Nairobi · Open 24/7"
+  description="Single-origin East African coffee roasted in small batches, the jebena coffee ceremony and Habesha food on teff injera. Order online for pickup or Nairobi delivery. 38 Muthangari Road, Lavington. Open 24 hours."
+  ogImage={og.src}
+>
+  <Hero />
+  <Story />
+  <Chapters />
+  <Reveal />
+  <Doors />
+  <Lots />
+  <Kitchen />
+  <Reel />
+  <Teff />
+  <Gather />
+  <Supply />
+  <Next />
+</Base>
+<script>
+  import '../scripts/home.js';
+</script>

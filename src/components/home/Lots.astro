@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+const lots = (await getCollection('coffee')).filter((c) => c.data.available).sort((a, b) => a.data.order - b.data.order);
+const tileId = { sun: '#tSun', rows: '#tRows', leaf: '#tLeaf', bean: '#tBean' } as const;
+const pad = (n: number) => String(n).padStart(2, '0');
+const fmts = [
+  { label: 'Green · by the sack', note: 'Shipped green for your own profiling.' },
+  { label: 'Roasted · whole bean', note: 'Roasted in small batches to keep its aroma and character, for your equipment.' },
+  { label: 'Private label', note: 'A custom roast profile and packaging under your name. Begin with a sample lot, then scale.' },
+];
+---
+<section id="lots" aria-labelledby="lh" style="background:#4A0F2E;color:#F6EFE3" data-lots>
+  <div class="wrap" style="padding-top:104px;padding-bottom:104px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px">
+      <div>
+        <p class="lab" style="color:#FF9A3C">The coffees</p>
+        <h2 id="lh" class="pf" style="font-size:clamp(40px,5vw,72px);line-height:1.02;letter-spacing:-.015em;font-weight:700;margin-top:16px">Lots from the <em style="font-weight:500;color:#FFB36B">highlands.</em></h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="sp" style="font-size:18px;letter-spacing:.08em" aria-live="polite" data-lot-count>01 / {pad(lots.length)}</span>
+        <button class="lotbtn" type="button" aria-label="Previous lot" data-lot-prev><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5 L7 11 L13.5 17.5"/></svg></button>
+        <button class="lotbtn" type="button" aria-label="Next lot" data-lot-next><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4.5 L15 11 L8.5 17.5"/></svg></button>
+      </div>
+    </div>
+    {lots.map((l, i) => (
+      <article class="lot" data-lot={i} hidden={i !== 0} aria-label={`Lot ${pad(i + 1)}: ${l.data.origin}`}>
+        <div class="lot-art" style={`background:${l.data.color};color:${l.data.ink}`}>
+          <span class="nm" aria-hidden="true">{pad(i + 1)}</span>
+          <svg viewBox="-3 -3 106 106" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="width:66%;height:66%;position:relative"><use href={tileId[l.data.tile]} /></svg>
+          <span class="og pf">{l.data.origin}</span>
+        </div>
+        <div class="lot-in">
+          <p class="lab" style="color:#FF9A3C">Single-origin lot · {pad(i + 1)}</p>
+          <h3 class="pf" style="font-size:clamp(32px,3.6vw,52px);line-height:1.05;font-weight:700;margin-top:14px">{l.data.origin} · <em style="font-weight:500;color:#FFB36B">{l.data.lotName}</em></h3>
+          <dl>
+            <div><dt>Region</dt><dd>{l.data.region}</dd></div>
+            <div><dt>Altitude</dt><dd>{l.data.altitude}</dd></div>
+            <div><dt>Process</dt><dd>{l.data.process}</dd></div>
+            <div><dt>In the cup</dt><dd>{l.data.notes}</dd></div>
+            <div><dt>Harvest</dt><dd>{l.data.harvest}</dd></div>
+          </dl>
+          <div style="display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:28px">
+            <a class="btn b-or" href={`/shop/#${l.id}`}>Buy a bag · from KES {Math.min(...l.data.sizes.map((s) => s.price)).toLocaleString('en-KE')}</a>
+            <a class="btn b-cr" href="/wholesale/">Sample or quote</a>
+          </div>
+        </div>
+      </article>
+    ))}
+    <div class="fmtrow" data-fmts>
+      <p class="lab" style="color:#FFB36B">For roasters, cafés and hotels</p>
+      <div role="group" aria-label="Supply format" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+        {fmts.map((f, i) => <button class="fmt" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-note={f.note}>{f.label}</button>)}
+      </div>
+      <p style="font-size:16px;line-height:1.6;color:#EBDDE3;margin-top:14px;min-height:28px" aria-live="polite" data-fmt-note>{fmts[0].note}</p>
+    </div>
+    <div style="display:flex;gap:4px;margin-top:28px" role="group" aria-label="Choose a lot">
+      {lots.map((l, i) => (
+        <button class="dotb" type="button" aria-label={`Lot ${pad(i + 1)}, ${l.data.origin}`} aria-pressed={i === 0 ? 'true' : 'false'} data-lot-dot={i}><span></span></button>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+---
+import { Picture } from 'astro:assets';
+import jebena from '../../assets/brand/kb-jebena-cutout.webp';
+---
+<section id="hero" class="hero" aria-label="Karibu Bunna: specialty coffee roastery and Habesha café">
+  <div class="stage" id="stage">
+    <div class="L sun" aria-hidden="true"></div>
+    <h1 class="L giant"><span>Karibu</span><span>Bunna</span><span class="sr"> — specialty coffee roastery and Habesha café in Lavington, Nairobi</span></h1>
+    <div class="L giant giantf" aria-hidden="true"><span>Karibu</span><span>Bunna</span></div>
+    <div class="L pot"><Picture src={jebena} formats={['avif']} fallbackFormat="webp" widths={[360, 480, 600, 770]} sizes="(max-width: 760px) 78vw, 41vw" alt="A clay jebena with a carved band pouring coffee into a white cup" loading="eager" fetchpriority="high" /></div>
+    <svg class="L steam" viewBox="0 0 70 130" aria-hidden="true" focusable="false"><path d="M14 124 C2 104 26 92 14 72 C4 56 22 44 14 26"/><path d="M36 128 C24 106 48 94 36 70 C26 52 44 38 36 14"/><path d="M58 124 C46 106 68 94 58 76 C50 60 66 48 58 32"/></svg>
+    <nav class="L rail" aria-label="Chapters">
+      <a class="on" href="#c1"><b>01</b><i></i></a>
+      <a href="#c2"><b>02</b><i></i></a>
+      <a href="#c3"><b>03</b><i></i></a>
+      <a href="#c4"><b>04</b><i></i></a>
+    </nav>
+    <div class="L copy">
+      <p class="lab" style="color:#FF9A3C;display:flex;align-items:center;gap:12px"><span class="ge" style="font-size:18px;letter-spacing:.04em;text-transform:none;font-weight:700">ቡና</span> Coffee house &amp; roastery</p>
+      <p class="tag pf" style="margin-top:14px">Rooted at Origin.<br><em style="font-weight:500;color:#FF9A3C">Roasted for the World.</em></p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:26px">
+        <a class="btn b-or" href="/menu/">Order from the menu</a>
+        <a class="btn b-cr" href="/shop/">Shop our coffee</a>
+      </div>
+    </div>
+    <div class="L live">
+      <p class="pf" style="font-size:24px;font-weight:700;line-height:1.1">Open 24/7</p>
+      <p class="lab" style="margin-top:6px">38 Muthangari Road<br>Lavington, Nairobi</p>
+    </div>
+    <a class="L cue" href="#story">Scroll <svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true" fill="none" stroke="#F6EFE3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2 V19 M1.5 13.5 L7 19 L12.5 13.5"/></svg></a>
+  </div>
+  <div class="hills-full" aria-hidden="true"><svg viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true" focusable="false" style="display:block;width:100%;height:100%"><path d="M0 78 C220 26 470 104 720 62 C980 18 1210 92 1440 46 L1440 230 L0 230Z" fill="#6B2147"/><path d="M0 128 C210 80 430 142 710 112 C990 82 1210 140 1440 100 L1440 230 L0 230Z" fill="#14402F"/><path d="M0 146 C210 104 430 160 710 132 C990 104 1210 156 1440 120 M0 164 C220 126 440 176 710 152 C990 128 1210 172 1440 140 M0 182 C230 148 450 192 710 172 C990 152 1210 190 1440 160" fill="none" stroke="#1F6B4A" stroke-width="2"/><path d="M0 196 C300 168 600 212 900 190 C1100 176 1300 198 1440 184 L1440 230 L0 230Z" fill="#2A0A1B"/></svg></div>
+</section>

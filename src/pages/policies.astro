@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import settings from '../data/settings.json';
+---
+<Base title="Ordering, Delivery & Refunds | Karibu Bunna" description="How online ordering, pickup, delivery in Nairobi, payment and refunds work at Karibu Bunna.">
+  <section class="pg-head pg-head--slim">
+    <div class="wrap"><h1 class="pf pg-h">Ordering, delivery &amp; refunds</h1>
+      <p class="pg-lede">[Draft for Karibu Bunna to review and confirm before launch.]</p></div>
+  </section>
+  <section class="wrap prose">
+    <h2 class="pf">Ordering and payment</h2>
+    <p>Orders are paid online through Paystack by M-Pesa or card. Prices are in Kenyan shillings and include VAT where it applies. You receive a receipt by email and a confirmation from us.</p>
+    <h2 class="pf">Pickup</h2>
+    <p>Collect from Karibu Bunna, 38 Muthangari Road, Lavington, Nairobi. We are open 24 hours, every day.</p>
+    <h2 class="pf">Delivery</h2>
+    <p>We deliver within Nairobi for a fee of KES {settings.deliveryFeeKES.toLocaleString('en-KE')}. {settings.deliveryNote}</p>
+    <h2 class="pf">Changes, cancellations and refunds</h2>
+    <p>[If an order cannot be fulfilled, Karibu Bunna refunds the full amount to the original payment method. Food that has been prepared cannot be cancelled. Coffee bags can be returned unopened within [7] days. Contact us at {settings.email}.]</p>
+    <h2 class="pf">Privacy</h2>
+    <p>We use your name, phone and email only to prepare, deliver and confirm your order. Payments are processed by Paystack; we never see or store your card or M-Pesa PIN.</p>
+  </section>
+</Base>

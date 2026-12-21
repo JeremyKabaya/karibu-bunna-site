@@ -1,0 +1,99 @@
+---
+import '@fontsource/league-spartan/latin-700.css';
+import '@fontsource/playfair-display/latin-500.css';
+import '@fontsource/playfair-display/latin-700.css';
+import '@fontsource/playfair-display/latin-500-italic.css';
+import '@fontsource/playfair-display/latin-700-italic.css';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';
+import '@fontsource/noto-serif-ethiopic/ethiopic-700.css';
+import spartanUrl from '@fontsource/league-spartan/files/league-spartan-latin-700-normal.woff2?url';
+import playfairUrl from '@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2?url';
+import '../styles/site.css';
+import '../styles/extra.css';
+import Symbols from '../components/Symbols.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import settings from '../data/settings.json';
+
+interface Props {
+  title: string;
+  description: string;
+  home?: boolean;
+  noindex?: boolean;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  ogImage?: string;
+}
+const { title, description, home = false, noindex = false, schema, ogImage } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : '';
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'CafeOrCoffeeShop',
+  '@id': `${site}/#business`,
+  name: 'Karibu Bunna',
+  description: 'Ethiopian coffee house, specialty roastery and Habesha kitchen in Lavington, Nairobi. Open 24 hours.',
+  url: `${site}/`,
+  image: ogImage ? new URL(ogImage, Astro.site).href : undefined,
+  servesCuisine: ['Ethiopian', 'Coffee'],
+  priceRange: 'KSh',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '38 Muthangari Road',
+    addressLocality: 'Lavington, Nairobi',
+    addressCountry: 'KE',
+  },
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '00:00',
+    closes: '23:59',
+  }],
+  hasMenu: `${site}/menu/`,
+  email: settings.email,
+  sameAs: [settings.instagram],
+  parentOrganization: { '@type': 'Organization', name: 'ATP Investments Ltd (African Trusted Partners)' },
+};
+const graph = [business, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="theme-color" content="#4A0F2E" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href={spartanUrl} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={playfairUrl} as="font" type="font/woff2" crossorigin />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Karibu Bunna" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).href} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+</head>
+<body class={home ? 'is-home' : 'is-page'}>
+  <Symbols />
+  <a class="skip" href="#main">Skip to content</a>
+  {settings.previewNotice && (
+    <p class="preview-note">Preview: menu items, prices and coffee details are samples until Karibu Bunna confirms them. Payments run in test mode.</p>
+  )}
+  <div class="page">
+    <Header home={home} />
+    <main id="main"><slot /></main>
+    <Footer />
+  </div>
+  <CartDrawer />
+  <script>
+    import '../scripts/cart.js';
+  </script>
+</body>
+</html>

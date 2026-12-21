@@ -1,0 +1,88 @@
+# Pages CMS (https://pagescms.org): lets the Karibu Bunna team edit the menu, coffees,
+# photos and settings in a web editor. Every save becomes a commit, and the site redeploys.
+media:
+  input: src/assets/uploads
+  output: ../../assets/uploads
+  extensions: [jpg, jpeg, png, webp, avif]
+
+content:
+  - name: menu
+    label: Café menu
+    type: collection
+    path: src/content/menu
+    filename: "{fields.title}.md"
+    view:
+      fields: [title, category, price, available]
+      default: { sort: order, order: asc }
+    fields:
+      - { name: title, label: Dish or drink, type: string, required: true }
+      - { name: amharic, label: Name in Amharic (optional), type: string }
+      - name: category
+        label: Section
+        type: select
+        required: true
+        options:
+          values: [Coffee & ceremony, Habesha mains, To share, Fasting & vegetarian]
+      - { name: price, label: Price (KES), type: number, required: true }
+      - { name: description, label: Description, type: text }
+      - { name: image, label: Photo, type: image }
+      - { name: imageAlt, label: Photo description (for screen readers and Google), type: string }
+      - name: tags
+        label: Labels
+        type: select
+        options:
+          multiple: true
+          values: [Signature, Spicy, Vegan, Fasting, For two]
+      - { name: available, label: Available today, type: boolean, default: true }
+      - { name: order, label: Position in its section (lower comes first), type: number, default: 100 }
+
+  - name: coffee
+    label: Coffee to take home
+    type: collection
+    path: src/content/coffee
+    filename: "{fields.origin}.md"
+    view:
+      fields: [origin, lotName, available]
+      default: { sort: order, order: asc }
+    fields:
+      - { name: origin, label: Origin, type: string, required: true }
+      - { name: lotName, label: Lot name, type: string }
+      - { name: region, label: Region, farm or washing station, type: string }
+      - { name: altitude, label: Altitude, type: string }
+      - { name: process, label: Process, type: string }
+      - { name: notes, label: Tasting notes, type: string }
+      - { name: harvest, label: Harvest, type: string }
+      - name: tile
+        label: Artwork tile
+        type: select
+        options: { values: [sun, rows, leaf, bean] }
+      - { name: color, label: Tile colour (hex), type: string }
+      - { name: ink, label: Tile ink colour (hex), type: string }
+      - name: sizes
+        label: Sizes and prices
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Size label, type: string }
+          - { name: grams, label: Grams, type: number }
+          - { name: price, label: Price (KES), type: number }
+      - { name: grinds, label: Grind options, type: string, list: true }
+      - { name: available, label: In stock, type: boolean, default: true }
+      - { name: order, label: Position, type: number, default: 100 }
+
+  - name: settings
+    label: Shop settings
+    type: file
+    path: src/data/settings.json
+    fields:
+      - { name: businessName, label: Business name, type: string }
+      - { name: tagline, label: Tagline, type: string }
+      - { name: address, label: Address, type: string }
+      - { name: phoneDisplay, label: Phone (as shown), type: string }
+      - { name: whatsapp, label: WhatsApp number (2547XXXXXXXX), type: string }
+      - { name: email, label: Email, type: string }
+      - { name: instagram, label: Instagram link, type: string }
+      - { name: deliveryFeeKES, label: Delivery fee (KES), type: number }
+      - { name: deliveryNote, label: Delivery note, type: text }
+      - { name: orderingOpen, label: Online ordering open, type: boolean }
+      - { name: previewNotice, label: Show the "preview / sample prices" banner, type: boolean }

@@ -1,0 +1,30 @@
+---
+import { Picture } from 'astro:assets';
+import platter from '../../assets/uploads/beyaynetu-platter.jpg';
+---
+<section id="kitchen" aria-labelledby="kh" style="background:#14402F;color:#F6EFE3">
+  <svg width="100%" height="28" aria-hidden="true" focusable="false" style="display:block"><rect width="100%" height="28" fill="url(#bandGreen)"/></svg>
+  <div class="wrap kit">
+    <figure class="pillf"><Picture src={platter} formats={['avif']} fallbackFormat="webp" widths={[360, 560, 760]} sizes="(max-width: 760px) 88vw, 460px" alt="Beyaynetu seen from above: a round platter of lentil, chickpea and vegetable stews on teff injera" loading="lazy" decoding="async" /></figure>
+    <div style="flex:1 1 460px;min-width:0">
+      <p class="lab" style="color:#E6B422">Open 24/7 · 38 Muthangari Road, Lavington</p>
+      <h2 id="kh" class="pf" style="font-size:clamp(40px,5vw,72px);line-height:1.02;letter-spacing:-.015em;font-weight:700;margin-top:16px">Hospitality <em style="font-weight:500;color:#E6B422">&amp; Heritage</em></h2>
+      <ul class="ledger">
+        <li><h3 class="pf" style="font-size:26px;font-weight:700;line-height:1.2">Coffee Bar &amp; Guest Roastery</h3><p style="font-size:16.5px;color:#DCEBE4;margin-top:8px;max-width:520px">Jebena ceremonies and V60, Syphon, French Press and Moka Pot brews, with hands-on roasting for guests.</p></li>
+        <li><h3 class="pf" style="font-size:26px;font-weight:700;line-height:1.2">Habesha Kitchen</h3><p style="font-size:16.5px;color:#DCEBE4;margin-top:8px;max-width:520px">Teff injera with slow-simmered tibs, kekele, gomen besiga and dulet. Wild-grazed goat specialties, finished with niter kibbeh and berbere.</p></li>
+        <li><h3 class="pf" style="font-size:26px;font-weight:700;line-height:1.2">Private Hosting &amp; Tastings</h3><p style="font-size:16.5px;color:#DCEBE4;margin-top:8px;max-width:520px">Executive gatherings, cultural showcases, and weekend pairings of coffee and food.</p></li>
+      </ul>
+      <ul class="gz" aria-label="A few words in Amharic">
+        <li><span class="ge" style="font-size:26px;font-weight:700;line-height:1.3;color:#E6B422">ቡና</span><span class="lab" style="font-size:11px">bunna · coffee</span></li>
+        <li><span class="ge" style="font-size:26px;font-weight:700;line-height:1.3;color:#E6B422">ጀበና</span><span class="lab" style="font-size:11px">jebena · clay pot</span></li>
+        <li><span class="ge" style="font-size:26px;font-weight:700;line-height:1.3;color:#E6B422">እንጀራ</span><span class="lab" style="font-size:11px">injera</span></li>
+        <li><span class="ge" style="font-size:26px;font-weight:700;line-height:1.3;color:#E6B422">ጥብስ</span><span class="lab" style="font-size:11px">tibs</span></li>
+        <li><span class="ge" style="font-size:26px;font-weight:700;line-height:1.3;color:#E6B422">ጤፍ</span><span class="lab" style="font-size:11px">teff</span></li>
+      </ul>
+      <div style="display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:36px">
+        <a class="btn b-or" href="/menu/">Order from the menu</a>
+        <a class="btn b-cr" href="#gather">Private hosting</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,7 @@
+# Only the public endpoints can be called directly.
+<FilesMatch "^_">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store"
+</IfModule>

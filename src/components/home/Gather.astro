@@ -1,0 +1,29 @@
+---
+import { Picture } from 'astro:assets';
+import table from '../../assets/uploads/long-table-evening.jpg';
+import ceremony from '../../assets/uploads/coffee-ceremony-corner.jpg';
+import settings from '../../data/settings.json';
+const contact = settings.whatsapp
+  ? `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent('Hello Karibu Bunna, I would like to plan an event.')}`
+  : `mailto:${settings.email}?subject=${encodeURIComponent('Private hosting enquiry')}`;
+---
+<section id="gather" class="gather" aria-labelledby="gh">
+  <div class="gather-bg">
+    <Picture src={table} formats={['avif']} fallbackFormat="webp" widths={[640, 1024, 1600]} sizes="100vw" alt="A long candle-lit table set with sunflowers under strings of lights, guests talking" loading="lazy" decoding="async" />
+  </div>
+  <div class="wrap gather-in">
+    <div class="gather-copy">
+      <p class="lab" style="color:#E6B422">Private hosting &amp; tastings</p>
+      <h2 id="gh" class="pf">Long tables, <em>slow coffee,</em> good company.</h2>
+      <p>Birthdays, launches, executive dinners and cultural evenings, from a table for ten to the whole courtyard. We bring the jebena, the injera and the welcome.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:28px">
+        <a class="btn b-or" href={contact}>Plan an event</a>
+        <a class="btn b-cr" href="/menu/#coffee-ceremony">The coffee ceremony</a>
+      </div>
+    </div>
+    <figure class="gather-inset">
+      <Picture src={ceremony} formats={['avif']} fallbackFormat="webp" widths={[360, 560]} sizes="(max-width: 760px) 80vw, 380px" alt="A coffee ceremony corner decorated with flowers, rose petals and traditional pots" loading="lazy" decoding="async" />
+      <figcaption class="lab">The ceremony corner, dressed for an evening</figcaption>
+    </figure>
+  </div>
+</section>

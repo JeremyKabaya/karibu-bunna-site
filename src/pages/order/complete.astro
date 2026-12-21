@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Order status | Karibu Bunna" description="Your Karibu Bunna order." noindex>
+  <section class="pg-head pg-head--slim">
+    <div class="wrap">
+      <h1 class="pf pg-h" data-oc-title>Checking your payment…</h1>
+      <p class="pg-lede" data-oc-lede>This takes a moment.</p>
+    </div>
+  </section>
+  <div class="wrap oc" data-oc>
+    <div class="oc-card" data-oc-card hidden>
+      <p class="lab">Order reference</p>
+      <p class="sp oc-ref" data-oc-ref></p>
+      <ul class="co-lines" data-oc-lines></ul>
+      <p class="co-row co-tot"><span>Total paid</span><strong data-oc-tot></strong></p>
+      <p class="oc-ful" data-oc-ful></p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:24px">
+        <a class="btn b-or" data-oc-wa href="#" hidden>Send your order on WhatsApp</a>
+        <a class="btn b-ol" href="/menu/">Back to the menu</a>
+      </div>
+    </div>
+    <p class="co-err" role="alert" data-oc-err hidden></p>
+  </div>
+</Base>
+<script>
+  import '../../scripts/complete.js';
+</script>

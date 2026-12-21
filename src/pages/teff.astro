@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Teff from '../components/home/Teff.astro';
+import { table, sources } from '../data/teff';
+const faq = [
+  { q: 'Is teff gluten-free?', a: 'Yes. Teff contains no gluten. Some injera is made with a share of wheat or barley flour, so if you avoid gluten, ask whether the injera is 100% teff.' },
+  { q: 'Why is injera sour?', a: 'Injera batter is fermented for days by natural yeasts and bacteria. The fermentation gives injera its tang and the bubbles, called eyes, on its surface.' },
+  { q: 'Is teff high in iron?', a: 'Teff is one of the richer grains for iron: about 7.6 mg per 100 g of uncooked grain, or 42% of an adult daily value. Like all grains it also holds phytic acid, which lowers how much iron the body absorbs; fermentation breaks some of it down.' },
+  { q: 'Where does teff come from?', a: 'Teff (Eragrostis tef) was domesticated in the highlands of Ethiopia and Eritrea, where it is still a staple grain.' },
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base
+  title="Teff & Injera Nutrition: Minerals, Fermentation and Gluten-Free Facts | Karibu Bunna"
+  description="What is in teff, the grain behind injera? Manganese, copper, magnesium, iron, zinc, calcium and fibre per 100 g, how fermentation changes injera, and whether teff is gluten-free. With sources."
+  schema={schema}
+>
+  <Teff full />
+  <section class="wrap teff-more" aria-labelledby="tth">
+    <h2 id="tth" class="pf">Full nutrition, per 100 g of uncooked teff</h2>
+    <table class="ttable">
+      <thead><tr><th scope="col">Nutrient</th><th scope="col">Amount</th><th scope="col">% daily value</th></tr></thead>
+      <tbody>{table.map(([n, a, d]) => <tr><th scope="row">{n}</th><td>{a}</td><td>{d}</td></tr>)}</tbody>
+    </table>
+    <p class="teff-src">Daily values are the adult references used on US food labels. A cooked portion of injera holds less per gram, because it is mostly water.</p>
+    <h2 class="pf" style="margin-top:56px">Questions we hear at the table</h2>
+    <dl class="faq">
+      {faq.map((f) => (<div><dt class="pf">{f.q}</dt><dd>{f.a}</dd></div>))}
+    </dl>
+    <h2 class="pf" style="margin-top:56px">Sources</h2>
+    <ul class="srcs">{sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}</ul>
+    <div style="margin-top:32px"><a class="btn b-pl" href="/menu/">Order injera dishes</a></div>
+  </section>
+</Base>
