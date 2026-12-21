@@ -5,11 +5,19 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Force HTTPS (turn on once the SSL certificate is active in cPanel)
+  # The deploy fills in the www / non-www redirect for the live domain here:
+  # CANONICAL_HOST
+  # FORCE_HTTPS_START (removed by the deploy if SSL is not active yet)
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # FORCE_HTTPS_END
 </IfModule>
+
+# Deployment bookkeeping file: not for the public
+<Files ".ftp-deploy-sync-state.json">
+  Require all denied
+</Files>
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml application/xml

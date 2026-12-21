@@ -13,7 +13,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      # The upload step is skipped until the FTP secrets exist, so early pushes only test the build.
+      # The upload steps are skipped until the FTP secrets exist, so early pushes only test the build.
       HAS_FTP: ${{ secrets.FTP_SERVER != '' }}
     steps:
       - uses: actions/checkout@v5
@@ -25,10 +25,54 @@ jobs:
 
       - run: npm ci
 
+      - name: Check settings
+        env:
+          RAW_SITE_URL: ${{ vars.SITE_URL }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          url="$(echo "$RAW_SITE_URL" | tr -d '[:space:]')"
+          url="${url%/}"
+          if [ -n "$url" ] && ! echo "$url" | grep -qE '^https?://'; then url="https://$url"; fi
+          host="$(echo "$url" | sed -E 's#^https?://##; s#/.*##')"
+          echo "SITE_URL=$url" >> "$GITHUB_ENV"
+          echo "SITE_HOST=$host" >> "$GITHUB_ENV"
+          if [ "$HAS_FTP" = "true" ]; then
+            [ -n "$url" ] || { echo "::error::Add the variable SITE_URL (e.g. https://yourdomain.com) under Settings > Secrets and variables > Actions > Variables."; exit 1; }
+            [ -n "$FTP_USERNAME" ] && [ -n "$FTP_PASSWORD" ] || { echo "::error::FTP_USERNAME or FTP_PASSWORD secret is missing."; exit 1; }
+            if echo "$FTP_SERVER" | grep -qE '://|/'; then echo "::error::FTP_SERVER must be a plain host name such as ftp.yourdomain.com (no ftp:// and no folder)."; exit 1; fi
+          fi
+          echo "Site: ${url:-not set (build check only)}"
+
       - name: Build
         run: npm run build
-        env:
-          SITE_URL: ${{ vars.SITE_URL }}
+
+      - name: Prepare server rules for this domain
+        if: env.HAS_FTP == 'true'
+        run: |
+          ht=dist/.htaccess
+          scheme=https
+          if curl -sS -o /dev/null --max-time 25 "https://$SITE_HOST/"; then
+            echo "HTTPS works on $SITE_HOST."
+          else
+            scheme=http
+            echo "::warning::HTTPS does not work on $SITE_HOST yet, so the site goes up without forcing https. Activate SSL in cPanel (SSL/TLS Status > Run AutoSSL), then run this workflow again."
+            sed -i '/# FORCE_HTTPS_START/,/# FORCE_HTTPS_END/d' "$ht"
+          fi
+          # One address for Google: send www <-> bare domain to the form used in SITE_URL.
+          esc() { echo "$1" | sed 's/\./\\\\./g'; }
+          case "$SITE_HOST" in
+            www.*) other="${SITE_HOST#www.}" ;;
+            *) other="www.$SITE_HOST" ;;
+          esac
+          rule="  RewriteCond %{HTTP_HOST} ^$(esc "$other")\$ [NC]\n  RewriteRule ^ $scheme://$SITE_HOST%{REQUEST_URI} [L,R=301]"
+          sed -i "s|^  # CANONICAL_HOST$|$rule|" "$ht"
+          page="$(curl -sL --max-time 25 "$scheme://$SITE_HOST/" || true)"
+          if echo "$page" | grep -q 'wp-content'; then
+            echo "::warning::WordPress files are still on the server. The new site will take over the home page, but remove WordPress in cPanel (Softaculous > Remove) so its login page is not left online."
+          fi
+          echo "SITE_SCHEME=$scheme" >> "$GITHUB_ENV"
 
       - name: Upload to Namecheap (FTPS)
         if: env.HAS_FTP == 'true'
@@ -39,4 +83,26 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           local-dir: ./dist/
-          server-dir: ./
+          # The FTP account's own folder. Leave unset if the account opens in public_html;
+          # set the variable FTP_SERVER_DIR to "public_html/" if you use the main cPanel login.
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+
+      - name: Check the live site
+        if: env.HAS_FTP == 'true'
+        run: |
+          sleep 5
+          base="$SITE_SCHEME://$SITE_HOST"
+          home="$(curl -sL --max-time 25 "$base/" || true)"
+          menu="$(curl -s -o /dev/null -w '%{http_code}' --max-time 25 "$base/menu/" || true)"
+          {
+            echo "## Live site check"
+            echo "- Address: $base/"
+            echo "- Menu page status: $menu"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if echo "$home" | grep -q '<title>Karibu Bunna'; then
+            echo "- Home page: shows the new Karibu Bunna site" >> "$GITHUB_STEP_SUMMARY"
+            echo "Live: $base/"
+          else
+            echo "- Home page: does NOT show the new site yet" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Upload finished but $base/ does not show the new site. Either the files went to the wrong folder (set the variable FTP_SERVER_DIR to public_html/ if you use the main cPanel login), or the domain does not point to this hosting yet."
+          fi

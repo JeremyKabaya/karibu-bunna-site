@@ -66,7 +66,7 @@ const graph = [business, ...(schema ? (Array.isArray(schema) ? schema : [schema]
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  {noindex && <meta name="robots" content="noindex" />}
+  {(noindex || settings.previewNotice) && <meta name="robots" content="noindex" />}
   <meta name="theme-color" content="#4A0F2E" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href={spartanUrl} as="font" type="font/woff2" crossorigin />

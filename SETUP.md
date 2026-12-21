@@ -79,6 +79,7 @@ In the repository: **Settings → Secrets and variables → Actions**
 | Secret | `FTP_USERNAME` | The FTP account from step 4b |
 | Secret | `FTP_PASSWORD` | Its password |
 | Variable | `SITE_URL` | `https://yourdomain.com` (used for SEO links and the sitemap) |
+| Variable (only if needed) | `FTP_SERVER_DIR` | `public_html/` if you use the main cPanel login instead of an FTP account that opens in `public_html` |
 
 Each push to `main` then builds the site and uploads it (see the **Actions** tab for progress).
 
@@ -147,5 +148,6 @@ Settings include: delivery fee, WhatsApp number, "online ordering open", and
 - [ ] Delivery zones and fee; refund policy text on /policies/
 - [ ] Confirm whether the injera is 100% teff (the teff section tells gluten-free guests to ask)
 - [ ] Photos of people: make sure the guests shown are happy to appear
-- [ ] Paystack live key, preview banner off, `SITE_URL` set
+- [ ] Paystack live key, `SITE_URL` set
+- [ ] Turn off **Preview mode** in Shop settings: it removes the banner and lets Google index the site
 - [ ] Run https://pagespeed.web.dev on the live domain

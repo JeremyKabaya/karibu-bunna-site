@@ -85,4 +85,4 @@ content:
       - { name: deliveryFeeKES, label: Delivery fee (KES), type: number }
       - { name: deliveryNote, label: Delivery note, type: text }
       - { name: orderingOpen, label: Online ordering open, type: boolean }
-      - { name: previewNotice, label: Show the "preview / sample prices" banner, type: boolean }
+      - { name: previewNotice, label: Preview mode (shows the sample-prices banner and keeps Google out). Turn off at launch, type: boolean }
