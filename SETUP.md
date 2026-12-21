@@ -89,8 +89,10 @@ a. **Remove the empty WordPress.** cPanel → Softaculous Apps Installer → Wor
    installation → Remove (tick "remove database"). If it was installed another way, use
    File Manager to empty `public_html`. Nothing is lost: it has no content yet.
 
-b. **FTP account for deployments.** cPanel → FTP Accounts → create e.g. `deploy@yourdomain.com`
-   with Directory set to `public_html`. Put its details in the GitHub secrets above.
+b. **FTP account for deployments.** cPanel → FTP Accounts → create e.g. `deploy@yourdomain.com`.
+   cPanel pre-fills **Directory** with `public_html/deploy`: clear it and type just `public_html`
+   (the domain's Document Root, see cPanel → Domains). The directory can't be changed later.
+   Put its details in the GitHub secrets above; `FTP_SERVER_DIR` is then not needed.
 
 c. **SSL.** cPanel → SSL/TLS Status → run AutoSSL for the domain (or install Namecheap's
    PositiveSSL). The site redirects to https automatically.
