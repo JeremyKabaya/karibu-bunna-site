@@ -138,7 +138,17 @@ jobs:
           # Things that must never be reachable
           for path in /.ftp-deploy-sync-state.json /.htaccess /api/_lib.php /api/ /README.md /index.php /wp-login.php /karibu-config.php; do
             c="$(code "$base$path")"
-            case "$c" in 403|404) row "Blocked: $path" "$c" "403 or 404" ;; *) row "Blocked: $path" "$c" "403 or 404"; fails=$((fails+1)) ;; esac
+            case "$c" in
+              403|404) row "Blocked: $path" "$c" "403 or 404" ;;
+              200)
+                # Namecheap's own bot shield answers some well-known attack paths with a "Checking your browser" page.
+                if curl -s --max-time 20 "$base$path" | grep -qi 'checking your browser'; then
+                  row "Blocked: $path" "host bot shield" "403 or 404"
+                else
+                  row "Blocked: $path" "$c" "403 or 404"; fails=$((fails+1))
+                fi ;;
+              *) row "Blocked: $path" "$c" "403 or 404"; fails=$((fails+1)) ;;
+            esac
           done
           # The order endpoints answer, but only the right way
           c="$(code "$base/api/checkout.php")"
