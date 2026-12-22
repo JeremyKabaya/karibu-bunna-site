@@ -1,6 +1,7 @@
 /* Live-site additions: header, ordering, new sections. Same tokens as the v3 design. */
 :root{--plum:#4A0F2E;--plum2:#6B2147;--ink:#2A0A1B;--cream:#F6EFE3;--orange:#F47B33;--orange-t:#D4551A;--green:#14402F;--gold:#E6B422}
 html{scroll-padding-top:96px}
+html,body{overflow-x:clip}
 .page{position:relative}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .preview-note{margin:0;background:#E6B422;color:#2A0A1B;font-size:13px;line-height:1.4;padding:8px 20px;text-align:center;font-weight:700}
@@ -13,6 +14,7 @@ html{scroll-padding-top:96px}
 .hdr-nav{display:flex;flex-wrap:wrap;gap:0 24px}
 .hdr-nav a[aria-current="page"]{text-decoration:underline;text-decoration-color:#FF9A3C;text-decoration-thickness:2px;text-underline-offset:8px}
 .hdr-act{display:flex;align-items:center;gap:8px 16px}
+.hdr .hb{white-space:nowrap}
 .hdr-open{display:inline-flex;align-items:center;gap:10px}
 .cartbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .cartbtn:hover{background:rgba(246,239,227,.14)}
@@ -27,13 +29,14 @@ html{scroll-padding-top:96px}
 @media (max-width:900px){
   .hdr-nav{display:none}.mnav{display:block}
   .hdr-in{min-height:76px;gap:10px}
-  .hdr .hb{padding:0 16px!important;font-size:11px;letter-spacing:.12em}
+  .hdr .hb{padding:0 16px!important;font-size:12px;letter-spacing:.1em}
 }
 @media (max-width:480px){
   .hdr-in{gap:6px}.brand{gap:10px}.brand .sp{font-size:16px!important}.brand svg{width:40px;height:40px}
   .hdr-act{gap:6px}.cartbtn,.mnav summary{width:44px;height:44px}
-  .hdr .hb{padding:0 12px!important;font-size:10.5px;letter-spacing:.1em}
+  .hdr .hb{padding:0 12px!important;font-size:12px;letter-spacing:.06em}
 }
+@media (max-width:400px){.hdr .hb{padding:0 10px!important;letter-spacing:.04em}.brand .sp{font-size:15px!important}}
 @media (max-width:350px){.hdr .hb{display:none}}
 
 /* ---------- footer ---------- */
@@ -55,11 +58,11 @@ html{scroll-padding-top:96px}
 .dz-ctrl{display:flex;align-items:center;gap:14px}
 .dz-count{font-size:18px;letter-spacing:.08em;min-width:72px;text-align:right}
 .lotbtn[disabled]{opacity:.35;cursor:default}
-.dz-track{display:flex;gap:20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+.dz-track{position:relative;display:flex;gap:20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;
   padding:40px max(20px,calc((100vw - 1312px)/2 + 64px)) 8px;scroll-padding-inline:max(20px,calc((100vw - 1312px)/2 + 64px));
   scrollbar-width:none;outline-offset:-4px}
 .dz-track::-webkit-scrollbar{display:none}
-.dz-card{flex:0 0 clamp(268px,30vw,400px);scroll-snap-align:start;display:flex;flex-direction:column;background:#F6EFE3;color:#2A0A1B;border-radius:18px;overflow:hidden;
+.dz-card{position:relative;flex:0 0 clamp(268px,30vw,400px);scroll-snap-align:start;display:flex;flex-direction:column;background:#F6EFE3;color:#2A0A1B;border-radius:18px;overflow:hidden;
   box-shadow:0 18px 40px rgba(0,0,0,.28);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .dz-card:hover{transform:translateY(-4px)}
 .dz-ph{display:block;aspect-ratio:4/3;overflow:hidden;background:#4A0F2E}
@@ -67,7 +70,7 @@ html{scroll-padding-top:96px}
 .dz-ph img{object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .dz-card:hover .dz-ph img{transform:scale(1.04)}
 .dz-body{display:flex;flex-direction:column;flex:1;padding:20px 22px 22px}
-.dz-cat{color:#B8470F;font-size:11px}
+.dz-cat{color:#B8470F;font-size:12px}
 .dz-name{font-size:26px;font-weight:700;line-height:1.15;margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
 .dz-name a{color:inherit;text-decoration:none}
 .dz-name a:hover{text-decoration:underline;text-decoration-color:#F47B33;text-underline-offset:5px}
@@ -163,7 +166,7 @@ html{scroll-padding-top:96px}
 .mcard-am{font-size:16px;color:#B8470F;margin-left:6px;font-weight:700}
 .mcard-d{font-size:15.5px;line-height:1.6;color:#4A2E3A;margin-top:8px}
 .mtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.mtags li{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#F6E3CF;color:#6B2147}
+.mtags li{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#F6E3CF;color:#6B2147}
 .mcard-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:16px}
 .mcard-p{font-weight:700;font-size:18px;color:#4A0F2E}
 .addbtn{min-height:44px;padding:0 22px}
@@ -256,3 +259,25 @@ html{scroll-padding-top:96px}
 @media (prefers-reduced-motion:reduce){.cart[open]{animation:none}.dotb span{transition:none}}
 .door{overflow:hidden}
 @media (max-width:400px){.btn{white-space:normal;text-align:center;line-height:1.25;padding-top:10px;padding-bottom:10px;letter-spacing:.1em}}
+
+/* ---------- tablet + phone polish ---------- */
+@media (min-width:761px) and (max-width:1100px){.reveal{aspect-ratio:16/10}}
+/* bigger tap area on dish names without moving the layout */
+.dz-name a{display:inline-block;padding:8px 0;margin:-8px 0}
+/* nothing smaller than 12px on phones */
+@media (max-width:760px){
+  .lab{font-size:12px}
+  .mtags li,.dz-cat{font-size:12px}
+  .gz .lab{font-size:12px!important}
+  .hdr .hb{font-size:12px;letter-spacing:.08em}
+  /* the chapter line drawing follows the scroll on desktop; phones show it finished, which keeps scrolling light */
+  .tb svg.tile{animation:none!important;--draw:0}
+}
+
+/* Smaller laptops and landscape tablets: the hero is scaled down, so keep both buttons on one row
+   and lift the copy a little, or the buttons slide under the next section. */
+@media (min-width:1024px) and (max-width:1439px){
+  .copy{top:calc(var(--u)*664 - 40px);width:max(calc(var(--u)*520),420px)}
+  .copy .cta{flex-wrap:nowrap;gap:10px!important;margin-top:20px!important}
+  .copy .btn{padding:0 18px;min-height:48px;font-size:12px;letter-spacing:.1em}
+}

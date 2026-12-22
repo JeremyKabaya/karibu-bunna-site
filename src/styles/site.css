@@ -88,7 +88,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #FF9A
 }
 
 /* ---------- reveal ---------- */
-.reveal{position:relative;margin-top:48px;aspect-ratio:1312/600;min-height:340px;overflow:hidden;border-radius:4px;cursor:ew-resize;background:#4A0F2E;touch-action:pan-y}
+.reveal{position:relative;width:100%;margin-top:48px;aspect-ratio:1312/600;overflow:hidden;border-radius:4px;cursor:ew-resize;background:#4A0F2E;touch-action:pan-y}
 .reveal img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
 .rv-b{object-position:50% 66%}
 .rv-t{position:absolute;left:0;top:0;right:0;bottom:0;clip-path:inset(0 calc(100% - var(--rx,50%)) 0 0)}
@@ -140,19 +140,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #FF9A
 
 /* ---------- phone: stacked hero, no overlap trick ---------- */
 @media (max-width:760px){
-  .hero,.hdr{--pe:0;--sw:0%}
-  .hero{--u:calc(100vw/390)}
-  .stage{height:auto;min-height:0;display:flex;flex-direction:column;padding:92px 0 150px}
-  .L{position:relative;left:auto;right:auto;top:auto;transform:none!important}
-  .sun{position:absolute;left:calc(50% - 36vw);top:calc(92px + 50vw);bottom:auto;width:72vw;height:72vw;transform:none}
-  .giant{font-size:24.6vw;margin:0 auto;width:max-content;line-height:.76}
-  .giantf,.rail,.cue,.steam{display:none}
-  .pot{width:78vw;height:auto;aspect-ratio:770/1018;margin:-4vw auto 0}
-  .pot img{height:auto}
-  .copy{width:auto;padding:0 20px;margin-top:8px;opacity:1}
-  .tag{font-size:34px}
-  .live{text-align:left;padding:18px 20px 0}
   .door .deco{width:220px;height:220px;right:-60px;bottom:-60px;opacity:.14}
   .chap .cw{padding-top:64px;padding-bottom:64px}
   .reveal{aspect-ratio:4/5}
 }
+
+/* Stacked hero for phones and tablets held upright: the same composition as the phone,
+   scaled by --s (1vw on phones, smaller on tablets so the hero is not a whole screen of jebena). */
+@media (max-width:1023px){
+  .hero,.hdr{--pe:0;--sw:0%}
+  .hero{--u:calc(100vw/390);--s:.66vw}
+  .stage{height:auto;min-height:0;display:flex;flex-direction:column;padding:92px 0 150px}
+  .L{position:relative;left:auto;right:auto;top:auto;transform:none!important}
+  .sun{position:absolute;left:calc(50% - var(--s)*36);top:calc(92px + var(--s)*50);bottom:auto;width:calc(var(--s)*72);height:calc(var(--s)*72);transform:none}
+  .giant{font-size:calc(var(--s)*24.6);margin:0 auto;width:max-content;line-height:.76}
+  .giantf,.rail,.cue,.steam{display:none}
+  .pot{width:calc(var(--s)*78);height:auto;aspect-ratio:770/1018;margin:calc(var(--s)*-4) auto 0}
+  .pot img{height:auto}
+  .copy{width:auto;padding:0 max(20px,calc((100vw - 620px)/2));margin-top:8px;opacity:1}
+  .tag{font-size:clamp(34px,5vw,44px)}
+  .live{text-align:left;padding:18px max(20px,calc((100vw - 620px)/2)) 0}
+}
+@media (max-width:760px){.hero{--s:1vw}.tag{font-size:34px}}

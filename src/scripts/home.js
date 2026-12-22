@@ -2,7 +2,7 @@
 const mq = (q) => window.matchMedia(q);
 const reduce = mq('(prefers-reduced-motion: reduce)');
 const fine = mq('(hover: hover) and (pointer: fine)');
-const narrow = mq('(max-width: 760px)');
+const narrow = mq('(max-width: 1023px)'); // phones and upright tablets get the still hero
 const onChange = (m, fn) => (m.addEventListener ? m.addEventListener('change', fn) : m.addListener(fn));
 
 /* ---------- hero: scroll drives one variable on the hero and header only ---------- */
@@ -89,11 +89,14 @@ if (rv) {
       if (rin) rin.value = String(Math.round(want));
     });
   };
-  rv.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return; // on touch, the slider handles it so page scrolling stays natural
+  // Mouse: follows the cursor. Touch: follows a sideways drag across the picture; up-and-down
+  // swipes still scroll the page (the box only claims sideways movement, see touch-action in the CSS).
+  const follow = (e) => {
     const r = rv.getBoundingClientRect();
     setRx(((e.clientX - r.left) / r.width) * 100);
-  });
+  };
+  rv.addEventListener('pointermove', follow);
+  rv.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') follow(e); }); // a tap jumps there
   if (rin) rin.addEventListener('input', (e) => setRx(Number(e.target.value)));
 }
 
